@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Print BART poster at A2</title>
+<style>
+  @page { size: A2 landscape; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #52525b; }
+  .sheet { width: 594mm; height: 420mm; background: #fff; display: block; margin: 0 auto; }
+  .sheet img { width: 594mm; height: 420mm; display: block; }
+  .hint {
+    font-family: "Segoe UI", Arial, sans-serif; color: #fff; max-width: 594mm;
+    margin: 12mm auto 6mm; font-size: 15px; line-height: 1.6;
+  }
+  .hint b { color: #fde047; }
+  @media print { .hint { display: none; } body { background: #fff; } }
+</style>
+</head>
+<body>
+  <div class="hint">
+    <b>To make the A2 PDF:</b> press Ctrl+P, set Destination to <b>Save as PDF</b>,
+    Layout <b>Landscape</b>, Paper size <b>A2</b>, Margins <b>None</b>,
+    and turn <b>on</b> "Background graphics". Then Save.<br>
+    Take that PDF to a print shop, or send it to a plotter, and ask for A2 at 100% scale (no "fit to page").<br>
+    This grey band does not print.
+  </div>
+  <div class="sheet"><img src="BART_Poster_A2.svg" alt="Project BART label integration platform overview"></div>
+</body>
+</html>

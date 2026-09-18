@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<format>
+   <property name="Width" value="85" />
+   <property name="Height" value="50" />
+   <property name="DPmm" value="11.8" />
+   <property name="PrePrintMM" value="0" />
+   <property name="RotateAngle" value="0" />
+   <property name="PrePrintMMBottom" value="3" />
+   <property name="SnapMM" value="0" />
+   <property name="NudgeSizeMM" value="0" />
+   <property name="Gap" value="3" />
+   <property name="Rewind" value="0" />
+   <property name="LabelName" value="01O_90" />
+   <property name="FontName" value="Arial" />
+   <property name="FontStyle" value="0" />
+   <property name="FontSize" value="8" />
+   <items>
+      <item node_type="system_field">
+         <property name="Name" value="" />
+         <property name="X" value="9" />
+         <property name="Y" value="1.95" />
+         <property name="Locked" value="0" />
+         <property name="SnapMM" value="0" />
+         <property name="Transparent" value="1" />
+         <property name="Inverted" value="0" />
+         <property name="ID" value="1" />
+         <property name="DesignValue" value="99-99-9999" />
+         <property name="DesignPrint" value="1" />
+         <LinkedItems />
+         <property name="Width" value="26" />
+         <property name="Height" value="8" />
+         <property name="Angle" value="90" />
+         <property name="Text" value="99-99-9999" />
+         <property name="TextAlignment" value="1" />
+         <property name="FontName" value="Avenir Next Condensed" />
+         <property name="FontStyle" value="0" />
+         <property name="FontSize" value="15" />
+         <property name="Category" value="0" />
+         <property name="Field" value="Best Before Date" />
+         <property name="OverrideRichtext" value="0" />
+         <property name="OverrideFont" value="0" />
+         <property name="OverrideStyle" value="0" />
+         <property name="OverrideSize" value="0" />
+         <property name="OverrideAlignment" value="0" />
+      </item>
+      <item node_type="system_field">
+         <property name="Name" value="" />
+         <property name="X" value="24" />
+         <property name="Y" value="1.95" />
+         <property name="Locked" value="0" />
+         <property name="SnapMM" value="0" />
+         <property name="Transparent" value="1" />
+         <property name="Inverted" value="0" />
+         <property name="ID" value="2" />
+         <property name="DesignValue" value="0,234" />
+         <property name="DesignPrint" value="1" />
+         <LinkedItems />
+         <property name="Width" value="13" />
+         <property name="Height" value="7" />
+         <property name="Angle" value="90" />
+         <property name="Text" value="0,234" />
+         <property name="TextAlignment" value="0" />
+         <property name="FontName" value="Avenir Next Condensed" />
+         <property name="FontStyle" value="0" />
+         <property name="FontSize" value="14" />
+         <property name="Category" value="0" />
+         <property name="Field" value="Weight" />
+         <property name="OverrideRichtext" value="0" />
+         <property name="OverrideFont" value="0" />
+         <property name="OverrideStyle" value="0" />
+         <property name="OverrideSize" value="0" />
+         <property name="OverrideAlignment" value="0" />
+      </item>
+      <item node_type="system_field">
+         <property name="Name" value="" />
+         <property name="X" value="24" />
+         <property name="Y" value="15.49" />
+         <property name="Locked" value="0" />
+         <property name="SnapMM" value="0" />
+         <property name="Transparent" value="1" />
+         <property name="Inverted" value="0" />
+         <property name="ID" value="3" />
+         <property name="DesignValue" value="23,45" />
+         <property name="DesignPrint" value="1" />
+         <LinkedItems />
+         <property name="Width" value="13" />
+         <property name="Height" value="7" />
+         <property name="Angle" value="90" />
+         <property name="Text" value="23,45" />
+         <property name="TextAlignment" value="0" />
+         <property name="FontName" value="Avenir Next Condensed" />
+         <property name="FontStyle" value="0" />
+         <property name="FontSize" value="14" />
+         <property name="Category" value="0" />
+         <property name="Field" value="Unit Price" />
+         <property name="OverrideRichtext" value="0" />
+         <property name="OverrideFont" value="0" />
+         <property name="OverrideStyle" value="0" />
+         <property name="OverrideSize" value="0" />
+         <property name="OverrideAlignment" value="0" />
+      </item>
+      <item node_type="system_field">
+         <property name="Name" value="" />
+         <property name="X" value="24.08" />
+         <property name="Y" value="28.32" />
+         <property name="Locked" value="0" />
+         <property name="SnapMM" value="0" />
+         <property name="Transparent" value="1" />
+         <property name="Inverted" value="0" />
+         <property name="ID" value="4" />
+         <property name="DesignValue" value="23,45" />
+         <property name="DesignPrint" value="1" />
+         <LinkedItems />
+         <property name="Width" value="16" />
+         <property name="Height" value="9" />
+         <property name="Angle" value="89" />
+         <property name="Text" value="23,45" />
+         <property name="TextAlignment" value="1" />
+         <property name="FontName" value="Avenir Next Condensed" />
+         <property name="FontStyle" value="0" />
+         <property name="FontSize" value="18" />
+         <property name="Category" value="0" />
+         <property name="Field" value="Price" />
+         <property name="OverrideRichtext" value="0" />
+         <property name="OverrideFont" value="0" />
+         <property name="OverrideStyle" value="0" />
+         <property name="OverrideSize" value="0" />
+         <property name="OverrideAlignment" value="0" />
+      </item>
+      <item node_type="image">
+         <property name="Name" value="" />
+         <property name="X" value="0" />
+         <property name="Y" value="0" />
+         <property name="Locked" value="0" />
+         <property name="SnapMM" value="0" />
+         <property name="Transparent" value="1" />
+         <property name="Inverted" value="0" />
+         <property name="ID" value="5" />
+         <property name="DesignValue" value="" />
+         <property name="DesignPrint" value="1" />
+         <LinkedItems />
+         <property name="Width" value="85" />
+         <property name="Height" value="50" />
+         <property name="Angle" value="0" />
+         <property name="Field" value="Image 1" />
+         <property name="System Field" value="-1" />
+         <property name="Path" value="" />
+         <property name="Image" value="" />
+      </item>
+   </items>
+</format>

@@ -1,0 +1,369 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="594mm" height="420mm" viewBox="0 0 594 420" version="1.1">
+  <title>Project BART - Label Integration Platform - A2 overview poster v1.5</title>
+
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="arSm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="arNew" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#15803d"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, Helvetica, sans-serif; fill: #0f172a; }
+      .t1 { font-size: 11px; font-weight: 700; letter-spacing: 0.3px; }
+      .t2 { font-size: 4.1px; fill: #475569; }
+      .lane { font-size: 3.9px; font-weight: 700; letter-spacing: 1.1px; fill: #475569; }
+      .band { font-size: 5.2px; font-weight: 700; letter-spacing: 1.4px; fill: #1e40af; }
+      .bt { font-size: 4.2px; font-weight: 700; }
+      .bb { font-size: 3.05px; fill: #334155; }
+      .sm { font-size: 2.85px; fill: #334155; }
+      .xs { font-size: 2.6px; fill: #475569; }
+      .xxs { font-size: 2.4px; fill: #475569; }
+      .tiny { font-size: 2.3px; fill: #475569; }
+      .al { font-size: 2.4px; font-weight: 600; fill: #334155; }
+      .st { font-size: 2.8px; font-weight: 700; }
+      .sb { font-size: 2.5px; fill: #334155; }
+      .num { font-size: 3.4px; font-weight: 700; fill: #ffffff; }
+      .box { stroke-width: 0.55; }
+      .cont { stroke-width: 0.9; }
+      .flow { stroke: #334155; stroke-width: 0.75; fill: none; }
+      .flowSm { stroke: #334155; stroke-width: 0.6; fill: none; }
+      .flowNew { stroke: #15803d; stroke-width: 1.1; fill: none; }
+      .bold { font-weight: 700; }
+      .mono { font-family: Consolas, "Courier New", monospace; }
+      /* colour modifiers must stay last so they win over the size classes above */
+      .cRed { fill: #b91c1c; }
+      .cGreen { fill: #166534; }
+      .cAmber { fill: #92400e; }
+      .cGrey { fill: #64748b; }
+      .cBlue { fill: #1e40af; }
+      .cPurple { fill: #6d28d9; }
+      .cWhite { fill: #ffffff; }
+      .sRed { stroke: #dc2626; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="594" height="420" fill="#ffffff"/>
+  <rect x="0" y="0" width="594" height="6" fill="#1e40af"/>
+
+  <!-- ============ HEADER ============ -->
+  <text class="t1" x="15" y="28">PROJECT BART &#8212; LABEL INTEGRATION PLATFORM</text>
+  <text class="t2" x="15" y="36.5">A Python platform that listens to production events, works out which label definition and values a run needs, and delivers them to BART</text>
+
+  <rect x="399" y="19.5" width="4.2" height="4.2" rx="0.6" fill="#e2e8f0" stroke="#64748b" class="box"/>
+  <text class="sm" x="405.5" y="23">Existing systems</text>
+  <rect x="470" y="19.5" width="4.2" height="4.2" rx="0.6" fill="#dbeafe" stroke="#1d4ed8" class="box"/>
+  <rect x="475.6" y="19.5" width="4.2" height="4.2" rx="0.6" fill="#dcfce7" stroke="#15803d" class="box"/>
+  <rect x="481.2" y="19.5" width="4.2" height="4.2" rx="0.6" fill="#fef3c7" stroke="#b45309" class="box"/>
+  <text class="sm" x="487.7" y="23">My three services</text>
+  <rect x="399" y="28.5" width="4.2" height="4.2" rx="0.6" fill="#ede9fe" stroke="#6d28d9" class="box"/>
+  <text class="sm" x="405.5" y="32">BART and downstream</text>
+  <rect x="470" y="28.5" width="4.2" height="4.2" rx="0.6" fill="#fee2e2" stroke="#dc2626" class="box" stroke-dasharray="1.6 1.2"/>
+  <text class="sm" x="476.5" y="32">Open question</text>
+
+  <line x1="15" y1="41" x2="579" y2="41" stroke="#cbd5e1" stroke-width="0.4"/>
+
+  <!-- ============ ROW 1 : WHY THIS PROJECT EXISTS ============ -->
+  <text class="band" x="15" y="52">WHY THIS PROJECT EXISTS</text>
+
+  <!-- BEFORE -->
+  <rect x="15" y="56" width="274" height="48" rx="1.6" fill="#fef2f2" stroke="#dc2626" class="cont"/>
+  <text class="lane" x="22" y="64.5">TODAY &#8212; THE LINK IS MISSING</text>
+  <rect x="22" y="69" width="76" height="27" rx="1.2" fill="#e2e8f0" stroke="#64748b" class="box"/>
+  <text class="st" x="60" y="79" text-anchor="middle">PRODUCTION SYSTEMS</text>
+  <text class="sb" x="60" y="84.5" text-anchor="middle">know exactly which</text>
+  <text class="sb" x="60" y="89.5" text-anchor="middle">product is running</text>
+
+  <rect x="110" y="69" width="80" height="27" rx="1.2" fill="#fee2e2" stroke="#dc2626" class="box" stroke-dasharray="2.4 1.8"/>
+  <text class="st cRed" x="150" y="79" text-anchor="middle">NO MESSAGE</text>
+  <text class="sb cRed" x="150" y="84.5" text-anchor="middle">nothing carries that</text>
+  <text class="sb cRed" x="150" y="89.5" text-anchor="middle">information across</text>
+
+  <rect x="202" y="69" width="80" height="27" rx="1.2" fill="#ede9fe" stroke="#6d28d9" class="box"/>
+  <text class="st" x="242" y="79" text-anchor="middle">BART</text>
+  <text class="sb" x="242" y="84.5" text-anchor="middle">works from a file copied</text>
+  <text class="sb" x="242" y="89.5" text-anchor="middle">by hand, now out of date</text>
+
+  <line x1="98.5" y1="82.5" x2="109" y2="82.5" class="flow sRed" stroke-dasharray="2 1.5"/>
+  <line x1="190.5" y1="82.5" x2="201" y2="82.5" class="flow sRed" stroke-dasharray="2 1.5"/>
+  <text class="al cRed" x="150" y="101.5" text-anchor="middle">Measured: the label was redesigned and three of its four fields moved. BART&#8217;s copy still has the old positions.</text>
+
+  <!-- AFTER -->
+  <rect x="305" y="56" width="274" height="48" rx="1.6" fill="#f0fdf4" stroke="#16a34a" class="cont"/>
+  <text class="lane" x="312" y="64.5">WITH MY PLATFORM &#8212; THE GAP IS CLOSED</text>
+  <rect x="312" y="69" width="76" height="27" rx="1.2" fill="#e2e8f0" stroke="#64748b" class="box"/>
+  <text class="st" x="350" y="79" text-anchor="middle">PRODUCTION SYSTEMS</text>
+  <text class="sb" x="350" y="84.5" text-anchor="middle">send a production</text>
+  <text class="sb" x="350" y="89.5" text-anchor="middle">event as XML</text>
+
+  <rect x="400" y="69" width="80" height="27" rx="1.2" fill="#dcfce7" stroke="#16a34a" class="box"/>
+  <text class="st cGreen" x="440" y="79" text-anchor="middle">MY PLATFORM</text>
+  <text class="sb cGreen" x="440" y="84.5" text-anchor="middle">fetches the current layout</text>
+  <text class="sb cGreen" x="440" y="89.5" text-anchor="middle">and the run&#8217;s real values</text>
+
+  <rect x="492" y="69" width="80" height="27" rx="1.2" fill="#ede9fe" stroke="#6d28d9" class="box"/>
+  <text class="st" x="532" y="79" text-anchor="middle">BART</text>
+  <text class="sb" x="532" y="84.5" text-anchor="middle">always checks against</text>
+  <text class="sb" x="532" y="89.5" text-anchor="middle">what the label is now</text>
+
+  <line x1="388.5" y1="82.5" x2="399" y2="82.5" class="flow" marker-end="url(#ar)"/>
+  <line x1="480.5" y1="82.5" x2="491" y2="82.5" class="flow" marker-end="url(#ar)"/>
+  <text class="al cGreen" x="440" y="101.5" text-anchor="middle">Result: the current layout and the run&#8217;s real values, taken from the source, at the start of every run.</text>
+
+  <!-- ============ ROW 2 : END TO END ============ -->
+  <text class="band" x="15" y="118">HOW IT WORKS &#8212; END TO END</text>
+
+  <text class="lane" x="102" y="132" text-anchor="middle">EXISTING UPSTREAM SYSTEMS</text>
+  <text class="lane" x="539" y="132" text-anchor="middle">DOWNSTREAM</text>
+
+  <rect x="196" y="122" width="288" height="172" rx="2.2" fill="#eff6ff" stroke="#1d4ed8" class="cont"/>
+  <text class="lane cBlue" x="340" y="132" text-anchor="middle">INTEGRATION PLATFORM &#8212; MY INTERNSHIP SCOPE (PYTHON)</text>
+
+  <!-- OMEGA -->
+  <rect x="20" y="150" width="76" height="60" rx="1.6" fill="#e2e8f0" stroke="#64748b" class="box"/>
+  <text class="bt" x="58" y="163" text-anchor="middle">OMEGA</text>
+  <text class="bb" x="58" y="172" text-anchor="middle">Order and product master</text>
+  <line x1="28" y1="176" x2="88" y2="176" stroke="#94a3b8" stroke-width="0.3"/>
+  <text class="bb" x="58" y="183.5" text-anchor="middle">Sends XML commands: writes the</text>
+  <text class="bb" x="58" y="189.5" text-anchor="middle">PLU with PLUID, PLUName, prices,</text>
+  <text class="bb" x="58" y="195.5" text-anchor="middle">weights, Labeller1 / Labeller2,</text>
+  <text class="bb" x="58" y="201.5" text-anchor="middle">selects it, then starts the run</text>
+  <text class="xs" x="58" y="207.5" text-anchor="middle">decides WHAT runs and WHEN</text>
+
+  <!-- WORLD VIEW -->
+  <rect x="108" y="150" width="76" height="60" rx="1.6" fill="#e2e8f0" stroke="#64748b" class="box"/>
+  <text class="bt" x="146" y="163" text-anchor="middle">WORLD VIEW / DIGI</text>
+  <text class="bb" x="146" y="172" text-anchor="middle">Production and weighing</text>
+  <line x1="116" y1="176" x2="176" y2="176" stroke="#94a3b8" stroke-width="0.3"/>
+  <text class="bb" x="146" y="183.5" text-anchor="middle">Carries out Omega&#8217;s commands</text>
+  <text class="bb" x="146" y="189.5" text-anchor="middle">and drives the line. Holds the</text>
+  <text class="bb" x="146" y="195.5" text-anchor="middle">live PLU and batch data, and</text>
+  <text class="bb" x="146" y="201.5" text-anchor="middle">hosts the label database</text>
+  <text class="xs" x="146" y="207.5" text-anchor="middle">knows the LIVE STATE of the line</text>
+
+  <!-- 1. LISTENER -->
+  <rect x="206" y="150" width="122" height="60" rx="1.6" fill="#dbeafe" stroke="#1d4ed8" class="box"/>
+  <circle cx="214.5" cy="158.5" r="3.4" fill="#1d4ed8"/>
+  <text class="num" x="214.5" y="159.8" text-anchor="middle">1</text>
+  <text class="bt" x="222" y="160">XML LISTENER SERVICE</text>
+  <text class="bb" x="212" y="168.5">&#8226; Receive the production event XML</text>
+  <text class="bb" x="212" y="174">&#8226; Validate that the message is well formed</text>
+  <text class="bb" x="212" y="179.5">&#8226; Log processing results and exceptions</text>
+  <text class="bb" x="212" y="185">&#8226; Forward the request to the next service</text>
+  <rect x="211" y="187.5" width="112" height="20" rx="1" fill="#fee2e2" stroke="#dc2626" class="box" stroke-dasharray="1.8 1.4"/>
+  <text class="xxs cRed bold" x="215" y="192">STILL THE MAIN BLOCKER &#8212; TWO QUESTIONS FOR IT</text>
+  <text class="xxs cRed" x="215" y="196.4">1. How do production events reach me? The 8080 / 700 hints look like</text>
+  <text class="xxs cRed" x="215" y="200.8">a mix-up with the camera&#8217;s own 8082 viewer and 9999 result upload.</text>
+  <text class="xxs cRed" x="215" y="205.2">2. World View&#8217;s output, or Omega&#8217;s command stream? Samples are the latter.</text>
+
+  <!-- 2. REQUEST -->
+  <rect x="350" y="150" width="124" height="60" rx="1.6" fill="#dcfce7" stroke="#15803d" class="box"/>
+  <circle cx="358.5" cy="158.5" r="3.4" fill="#15803d"/>
+  <text class="num" x="358.5" y="159.8" text-anchor="middle">2</text>
+  <text class="bt" x="366" y="160">REQUEST SERVICE</text>
+  <text class="bb" x="356" y="169.5">&#8226; Read PLUID and the Labeller1 / Labeller2 slot</text>
+  <text class="bb" x="356" y="175.5">&#8226; Fetch the CURRENT layout from the database</text>
+  <text class="bb" x="356" y="181.5">&#8226; Take the run&#8217;s values from the same event</text>
+  <text class="bb" x="356" y="187.5">&#8226; Add the order number and production line</text>
+  <text class="bb" x="356" y="193.5">&#8226; Write one standard response for BART</text>
+  <rect x="355" y="197" width="114" height="8.5" rx="1" fill="#ffffff" stroke="#15803d" class="box"/>
+  <text class="xs cGreen" x="359" y="202.8">the brain: one event + one lookup = all BART needs</text>
+
+  <!-- 3. DATABASE -->
+  <rect x="206" y="220" width="268" height="62" rx="1.6" fill="#fef3c7" stroke="#b45309" class="box"/>
+  <circle cx="214.5" cy="228.5" r="3.4" fill="#b45309"/>
+  <text class="num" x="214.5" y="229.8" text-anchor="middle">3</text>
+  <text class="bt" x="222" y="230">LABEL DATABASE SERVICE</text>
+  <text class="bb" x="212" y="239.5">&#8226; Holds every approved label template</text>
+  <text class="bb" x="212" y="245.5">&#8226; Stores label configuration and revision information</text>
+  <text class="bb" x="212" y="251.5">&#8226; Answers requests from the Request Service</text>
+  <text class="bb" x="212" y="257.5">&#8226; Built to take new label formats and business rules later</text>
+  <text class="bb bold" x="352" y="239.5">Tables in use</text>
+  <text class="bb" x="352" y="245.5">PLU &#183; PLUData &#183; Label &#183; LabelFormat</text>
+  <text class="bb bold" x="352" y="253.5">Returns LabelFormat.FormatData</text>
+  <text class="bb" x="352" y="259.5">&#8212; the label layout XML itself</text>
+  <rect x="211" y="263" width="258" height="14" rx="1" fill="#ffffff" stroke="#b45309" class="box"/>
+  <text class="xs cAmber bold" x="215" y="268.5">WHY REVISIONS MATTER: two labels can share a name and differ by 17 mm, so &#8220;which label?&#8221; is not a complete answer.</text>
+  <text class="xs cAmber" x="215" y="273.5">Lookup is by LabelFormatName, not LabelFormatID: one ID is shared by BOT103 and DHBBQTest, while a duplicate check on the name returned nothing.</text>
+
+  <!-- ===== BART ===== -->
+  <rect x="500" y="150" width="78" height="16" rx="1.6" fill="#ede9fe" stroke="#6d28d9" class="box"/>
+  <text class="bt" x="539" y="157.5" text-anchor="middle">BART</text>
+  <text class="tiny" x="539" y="162.5" text-anchor="middle">Binary Analysis for Real-Time Tracking</text>
+
+  <rect x="500" y="168" width="78" height="7" rx="1" fill="#dcfce7" stroke="#15803d" class="box"/>
+  <text class="xxs cGreen bold" x="539" y="172.9" text-anchor="middle">CONFIRMED: IT VALIDATES LABELS</text>
+
+  <!-- what it does -->
+  <rect x="500" y="178" width="78" height="30" rx="1.6" fill="#f5f3ff" stroke="#8b5cf6" class="box"/>
+  <text class="st cPurple" x="504" y="183.5">WHAT IT DOES</text>
+  <text class="xxs" x="504" y="188">Camera and YOLO find the pack and label</text>
+  <text class="xxs" x="504" y="192.2">Turns each field&#8217;s X / Y into a crop region</text>
+  <text class="xxs" x="504" y="196.4">OCR reads that region and compares it</text>
+  <text class="xxs" x="504" y="200.6">with the expected value for the run</text>
+  <text class="xxs" x="504" y="204.8">Rejects bad packs over GPIO to the PLC</text>
+
+  <!-- what it needs from me -->
+  <rect x="500" y="211" width="78" height="34" rx="1.6" fill="#dcfce7" stroke="#15803d" class="box"/>
+  <text class="st cGreen" x="504" y="216.5">WHAT IT NEEDS FROM ME</text>
+  <text class="xxs" x="504" y="221">1. The CURRENT layout XML. It already</text>
+  <text class="xxs" x="504" y="225.2">&#160;&#160;&#160;&#160;parses &#8249;format&#8250; / &#8249;items&#8250; natively</text>
+  <text class="xxs" x="504" y="229.4">2. The run&#8217;s expected values, which</text>
+  <text class="xxs" x="504" y="233.6">&#160;&#160;&#160;&#160;come from the same Omega event</text>
+  <text class="xxs" x="504" y="237.8">3. Order number and production line,</text>
+  <text class="xxs" x="504" y="242">&#160;&#160;&#160;&#160;both currently filled with &#8220;W.I.P&#8221;</text>
+
+  <!-- how it arrives -->
+  <rect x="500" y="248" width="78" height="30" rx="1.6" fill="#f8fafc" stroke="#94a3b8" class="box"/>
+  <text class="st cGrey" x="504" y="253.5">HOW IT ARRIVES</text>
+  <text class="xxs" x="504" y="258">As a file, not over a port:</text>
+  <text class="xxs bold" x="504" y="262.2">XML_map / XML_data.xml</text>
+  <text class="xxs cRed bold" x="504" y="267">OPEN: the model reads that file only</text>
+  <text class="xxs cRed" x="504" y="271.2">once, at startup, so a reload trigger</text>
+  <text class="xxs cRed" x="504" y="275.4">on run start is still needed.</text>
+
+  <!-- drop-in proof -->
+  <rect x="500" y="281" width="78" height="11" rx="1.6" fill="#dcfce7" stroke="#15803d" class="box"/>
+  <text class="st cGreen" x="539" y="286" text-anchor="middle">PROVEN: A DROP-IN REPLACEMENT</text>
+  <text class="sb cGreen" x="539" y="290.3" text-anchor="middle">same 5 items, names, order and X</text>
+
+  <!-- flow arrows -->
+  <line x1="97" y1="180" x2="106.5" y2="180" class="flow" marker-end="url(#ar)"/>
+  <text class="al" x="101.5" y="177" text-anchor="middle">XML</text>
+
+  <line x1="185" y1="180" x2="204.5" y2="180" class="flow" marker-end="url(#ar)"/>
+  <text class="al" x="194.75" y="177" text-anchor="middle">event XML</text>
+
+  <line x1="329" y1="180" x2="348.5" y2="180" class="flow" marker-end="url(#ar)"/>
+  <text class="al" x="338.75" y="177" text-anchor="middle">parsed event</text>
+
+  <path d="M 400 211 L 400 218.5" class="flow" marker-end="url(#ar)"/>
+  <path d="M 424 218.5 L 424 211" class="flow" marker-end="url(#ar)"/>
+  <text class="al" x="396" y="216.5" text-anchor="end">which label?</text>
+  <text class="al" x="428" y="216.5">layout XML</text>
+
+  <!-- Request -> BART : a file drop -->
+  <rect x="486" y="136" width="92" height="8.5" rx="1" fill="#dcfce7" stroke="#15803d" class="box"/>
+  <text class="xxs cGreen bold" x="532" y="141.8" text-anchor="middle">NEW MESSAGE &#8212; I WRITE THIS FILE</text>
+
+  <text class="al" x="487" y="155" text-anchor="middle">writes the file</text>
+  <line x1="475.5" y1="158" x2="498.5" y2="158" class="flowNew" marker-end="url(#arNew)"/>
+
+  <!-- ============ ROW 3 LEFT : SEQUENCE ============ -->
+  <rect x="15" y="302" width="365" height="103" rx="1.8" fill="#f8fafc" stroke="#cbd5e1" class="cont"/>
+  <text class="band" x="22" y="313">WHAT HAPPENS WHEN A RUN STARTS</text>
+
+  <circle cx="46" cy="325" r="3.2" fill="#64748b"/><text class="num" x="46" y="326.3" text-anchor="middle">1</text>
+  <rect x="28" y="331" width="36" height="30" rx="1.2" fill="#e2e8f0" stroke="#64748b" class="box"/>
+  <text class="st" x="46" y="339.5" text-anchor="middle">OMEGA</text>
+  <text class="sb" x="46" y="345.5" text-anchor="middle">clears the old</text>
+  <text class="sb" x="46" y="351" text-anchor="middle">product first:</text>
+  <text class="sb" x="46" y="356.5" text-anchor="middle">deselectplu, delete</text>
+
+  <circle cx="89.4" cy="325" r="3.2" fill="#64748b"/><text class="num" x="89.4" y="326.3" text-anchor="middle">2</text>
+  <rect x="71.4" y="331" width="36" height="30" rx="1.2" fill="#e2e8f0" stroke="#64748b" class="box"/>
+  <text class="st" x="89.4" y="339.5" text-anchor="middle">OMEGA</text>
+  <text class="sb" x="89.4" y="345.5" text-anchor="middle">writes the PLU:</text>
+  <text class="sb" x="89.4" y="351" text-anchor="middle">ID, name, prices,</text>
+  <text class="sb" x="89.4" y="356.5" text-anchor="middle">weights, Labeller</text>
+
+  <circle cx="132.8" cy="325" r="3.2" fill="#64748b"/><text class="num" x="132.8" y="326.3" text-anchor="middle">3</text>
+  <rect x="114.8" y="331" width="36" height="30" rx="1.2" fill="#e2e8f0" stroke="#64748b" class="box"/>
+  <text class="st" x="132.8" y="339.5" text-anchor="middle">OMEGA</text>
+  <text class="sb" x="132.8" y="345.5" text-anchor="middle">selectplu</text>
+  <text class="sb" x="132.8" y="351" text-anchor="middle">the product is</text>
+  <text class="sb" x="132.8" y="356.5" text-anchor="middle">made active</text>
+
+  <circle cx="176.2" cy="325" r="3.2" fill="#64748b"/><text class="num" x="176.2" y="326.3" text-anchor="middle">4</text>
+  <rect x="158.2" y="331" width="36" height="30" rx="1.2" fill="#e2e8f0" stroke="#64748b" class="box"/>
+  <text class="st" x="176.2" y="339.5" text-anchor="middle">OMEGA</text>
+  <text class="sb" x="176.2" y="345.5" text-anchor="middle">conveyorcontrol</text>
+  <text class="sb" x="176.2" y="351" text-anchor="middle">state = Run</text>
+  <text class="sb" x="176.2" y="356.5" text-anchor="middle">the line starts</text>
+
+  <circle cx="219.6" cy="325" r="3.2" fill="#1d4ed8"/><text class="num" x="219.6" y="326.3" text-anchor="middle">5</text>
+  <rect x="201.6" y="331" width="36" height="30" rx="1.2" fill="#dbeafe" stroke="#1d4ed8" class="box"/>
+  <text class="st" x="219.6" y="339.5" text-anchor="middle">LISTENER</text>
+  <text class="sb" x="219.6" y="345.5" text-anchor="middle">receives the</text>
+  <text class="sb" x="219.6" y="351" text-anchor="middle">event, validates</text>
+  <text class="sb" x="219.6" y="356.5" text-anchor="middle">it and logs it</text>
+
+  <circle cx="263" cy="325" r="3.2" fill="#15803d"/><text class="num" x="263" y="326.3" text-anchor="middle">6</text>
+  <rect x="245" y="331" width="36" height="30" rx="1.2" fill="#dcfce7" stroke="#15803d" class="box"/>
+  <text class="st" x="263" y="339.5" text-anchor="middle">REQUEST</text>
+  <text class="sb" x="263" y="345.5" text-anchor="middle">reads the Labeller</text>
+  <text class="sb" x="263" y="351" text-anchor="middle">name and the run&#8217;s</text>
+  <text class="sb" x="263" y="356.5" text-anchor="middle">values, e.g. 01O_90</text>
+
+  <circle cx="306.4" cy="325" r="3.2" fill="#b45309"/><text class="num" x="306.4" y="326.3" text-anchor="middle">7</text>
+  <rect x="288.4" y="331" width="36" height="30" rx="1.2" fill="#fef3c7" stroke="#b45309" class="box"/>
+  <text class="st" x="306.4" y="339.5" text-anchor="middle">DATABASE</text>
+  <text class="sb" x="306.4" y="345.5" text-anchor="middle">returns that</text>
+  <text class="sb" x="306.4" y="351" text-anchor="middle">template&#8217;s current</text>
+  <text class="sb" x="306.4" y="356.5" text-anchor="middle">FormatData</text>
+
+  <circle cx="349.8" cy="325" r="3.2" fill="#6d28d9"/><text class="num" x="349.8" y="326.3" text-anchor="middle">8</text>
+  <rect x="331.8" y="331" width="36" height="30" rx="1.2" fill="#ede9fe" stroke="#6d28d9" class="box"/>
+  <text class="st" x="349.8" y="339.5" text-anchor="middle">BART</text>
+  <text class="sb" x="349.8" y="345.5" text-anchor="middle">checks each pack</text>
+  <text class="sb" x="349.8" y="351" text-anchor="middle">against the layout</text>
+  <text class="sb" x="349.8" y="356.5" text-anchor="middle">and the values</text>
+
+  <line x1="64.6" y1="346" x2="70.8" y2="346" class="flowSm" marker-end="url(#arSm)"/>
+  <line x1="108" y1="346" x2="114.2" y2="346" class="flowSm" marker-end="url(#arSm)"/>
+  <line x1="151.4" y1="346" x2="157.6" y2="346" class="flowSm" marker-end="url(#arSm)"/>
+  <line x1="194.8" y1="346" x2="201" y2="346" class="flowSm" marker-end="url(#arSm)"/>
+  <line x1="238.2" y1="346" x2="244.4" y2="346" class="flowSm" marker-end="url(#arSm)"/>
+  <line x1="281.6" y1="346" x2="287.8" y2="346" class="flowSm" marker-end="url(#arSm)"/>
+  <line x1="325" y1="346" x2="331.2" y2="346" class="flowSm" marker-end="url(#arSm)"/>
+
+  <rect x="22" y="366" width="351" height="13" rx="1.2" fill="#ffffff" stroke="#cbd5e1" class="box"/>
+  <text class="sm" x="27" y="371.5"><tspan class="bold">END OF RUN</tspan>&#160;&#160;&#8226;&#160;&#160;Omega sends conveyorcontrol state = Stop, then deselectplu. The Listener picks up the stop event the same</text>
+  <text class="sm" x="27" y="376.3">way and the Request Service tells BART the run has finished, so BART stops checking against a product that is no longer running.</text>
+
+  <text class="xs" x="22" y="386"><tspan class="bold">All of this is evidenced from files I already hold.</tspan>&#160;&#160;The vision model reads its layout out of a FormatData document, so my output format was never in</text>
+  <text class="xs" x="22" y="392">doubt. Its four expected values are typed into the code as &#8216;24-07-25&#8217;, &#8216;0,330&#8217;, &#8216;8,63&#8217;, &#8216;2,85&#8217;, and the order number and production line say &#8220;W.I.P&#8221;. Both gaps are</text>
+  <text class="xs" x="22" y="398">now filled: the values arrive in Omega&#8217;s write PLU command, and the live layout sits in the database &#8212; where three of the four fields have since moved.</text>
+
+  <!-- ============ ROW 3 RIGHT : OPEN POINTS ============ -->
+  <rect x="392" y="302" width="187" height="103" rx="1.8" fill="#f8fafc" stroke="#cbd5e1" class="cont"/>
+  <text class="band" x="399" y="313">OPEN POINTS AND DECISIONS</text>
+
+  <rect x="399" y="318" width="2.2" height="11" fill="#dc2626"/>
+  <text class="st" x="405" y="322">Still the main blocker: how do production events reach the Listener?</text>
+  <text class="xs" x="405" y="326.2">The 8080 / 700 hint looks like a mix-up with the camera&#8217;s own 8082 viewer and 9999 result upload, so the inbound</text>
+  <text class="xs" x="405" y="330.4">route is genuinely unknown. And do we listen to World View&#8217;s output, or Omega&#8217;s commands? Every sample is the latter.</text>
+
+  <rect x="399" y="332" width="2.2" height="11" fill="#dc2626"/>
+  <text class="st" x="405" y="336">Measured: the label moved, and nobody told BART</text>
+  <text class="xs" x="405" y="340.2">Three of the four fields sit at a different Y in the database than in the file BART reads, Best Before Date by about</text>
+  <text class="xs" x="405" y="344.4">17 mm on a 50 mm label. xml_box() turns those coordinates into the patch it OCRs, so BART reads the wrong area.</text>
+
+  <rect x="399" y="346" width="2.2" height="11" fill="#15803d"/>
+  <text class="st cGreen" x="405" y="350">Settled: BART validates labels, and my database output is a proven drop-in</text>
+  <text class="xs" x="405" y="354.2">Its model parses FormatData natively and reads it as a file at XML_map/XML_data.xml. Compared field by field, the</text>
+  <text class="xs" x="405" y="358.4">database copy of 01O_90 matches the file it was fed: same five items, same names, same order, same X positions.</text>
+
+  <rect x="399" y="360" width="2.2" height="11" fill="#15803d"/>
+  <text class="st cGreen" x="405" y="364">Settled: the run&#8217;s values are already in the Omega message</text>
+  <text class="xs" x="405" y="368.2">The write PLU command carries Unit Price 6.49, Nominal Weight 0.300, Maximum 0.330, a best-before offset of 9 days</text>
+  <text class="xs" x="405" y="372.4">as dd-mm-yy, Packline HFH13 and Batch abcd12345. His hardcoded price checks out too: 0,330 &#215; 8,63 = 2,85.</text>
+
+  <rect x="399" y="374" width="2.2" height="11" fill="#dc2626"/>
+  <text class="st" x="405" y="378">The model reads its label file only once, at startup</text>
+  <text class="xs" x="405" y="382.2">parse_xml() runs before the pipeline loop, so writing a new file mid-shift has no effect. A reload on run start is</text>
+  <text class="xs" x="405" y="386.4">needed, or a restart per run. That is a model-side change, and it is a 1,500-line single function, so not a small one.</text>
+
+  <rect x="399" y="388" width="2.2" height="11" fill="#b45309"/>
+  <text class="st cAmber" x="405" y="392">Four smaller decisions still to take</text>
+  <text class="xs" x="405" y="396.2">Which weight does the label print &#8212; he used 0,330 (Maximum), not Nominal 0,300? Strip the embedded GuideImage or</text>
+  <text class="xs" x="405" y="400.4">deliver it? Labeller1 or Labeller2? Read World View&#8217;s database, or build one with revisions, which the drift justifies?</text>
+
+  <!-- ============ FOOTER ============ -->
+  <line x1="15" y1="409" x2="579" y2="409" stroke="#cbd5e1" stroke-width="0.4"/>
+  <text class="xs" x="15" y="415.5">Darlington Jones&#160;&#160;&#183;&#160;&#160;Internship 2026&#160;&#160;&#183;&#160;&#160;Hilton Foods&#160;&#160;&#183;&#160;&#160;Project BART, Label Integration Platform&#160;&#160;&#183;&#160;&#160;v1.5</text>
+  <text class="xs" x="579" y="415.5" text-anchor="end">Sheet size A2 &#8212; 594 &#215; 420 mm (landscape)</text>
+</svg>

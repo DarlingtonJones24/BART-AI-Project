@@ -1,0 +1,9 @@
+# Project BART - Label Integration Platform
+# Install into the virtual environment with:  pip install -r requirements.txt
+
+pyodbc          # SQL Server connection (needs ODBC Driver 17 for SQL Server)
+lxml            # XML parsing and building
+python-dotenv   # reads server/database settings from a .env file
+
+# Once everything works, record the exact versions you tested against:
+#   pip freeze > requirements.lock.txt

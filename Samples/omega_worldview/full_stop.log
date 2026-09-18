@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><commands><conveyorcontrol><state>Stop</state></conveyorcontrol></commands>
+
+<?xml version="1.0" encoding="utf-8"?><ConveyorControlResponse error="Ok"/>
+
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><commands><deselectplu /></commands>
+
+<?xml version="1.0" encoding="utf-8"?><DeSelectPluResponse error="Ok"/>
