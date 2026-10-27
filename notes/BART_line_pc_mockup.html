@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BART</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Sans+3:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #e4e9e2;
+      --panel: #ffffff;
+      --soft: #f3f6f1;
+      --edge: #4f5e54;
+      --text: #122017;
+      --mute: #3a4740;
+      --brand: #0a5c38;
+      --go: #0a5c38;
+      --go-deep: #07462b;
+      --pass: #0a5c38;
+      --pass-bg: #d9f0e3;
+      --fail: #9b1c1c;
+      --fail-bg: #fde8e6;
+      --focus: #005fcc;
+      --idle: #5c6b60;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Source Sans 3", system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: var(--panel);
+      border-bottom: 3px solid var(--edge);
+      color: var(--text);
+    }
+    .logo {
+      font-family: "Archivo Black", sans-serif;
+      font-size: 1.55rem;
+      color: var(--brand);
+      letter-spacing: -0.02em;
+      cursor: default;
+      user-select: none;
+    }
+    .logo span {
+      display: block;
+      font-family: "Source Sans 3", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--mute);
+      margin-top: 2px;
+    }
+    .who {
+      display: none;
+    }
+    .last-update {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--mute);
+      min-height: 1.2em;
+    }
+    .status-slot {
+      display: none !important;
+    }
+    .lights {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .light {
+      min-width: 9.5rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 3px solid var(--edge);
+      background: var(--soft);
+      color: var(--mute);
+      line-height: 1.2;
+    }
+    .light .plug {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .light.on {
+      background: var(--pass-bg);
+      border-color: var(--brand);
+      color: var(--pass);
+    }
+    .light.on .plug { fill: var(--pass); }
+    .light.off {
+      background: var(--fail-bg);
+      border-color: var(--fail);
+      color: var(--fail);
+    }
+    .light.off .plug { fill: var(--fail); }
+    .main .plug {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      vertical-align: -4px;
+      margin-right: 6px;
+    }
+    .line-state {
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 10px 16px;
+      border: 3px solid var(--idle);
+      background: var(--soft);
+      color: var(--mute);
+      min-width: 11rem;
+      text-align: center;
+    }
+    .line-state.checking {
+      border-color: var(--brand);
+      background: var(--pass-bg);
+      color: var(--pass);
+    }
+    .line-state.problem {
+      border-color: var(--fail);
+      background: var(--fail-bg);
+      color: var(--fail);
+    }
+    .line-state.wait {
+      border-color: #a56a00;
+      background: #fff0cc;
+      color: #6b3b00;
+    }
+
+    .mode {
+      margin: 10px 14px 0;
+      padding: 10px 14px;
+      background: var(--panel);
+      border: 2px solid var(--edge);
+      font-weight: 700;
+      color: var(--mute);
+      font-size: 0.95rem;
+    }
+    .mode strong { color: var(--brand); }
+
+    .result {
+      margin: 12px 14px 0;
+      padding: 24px 20px;
+      border: 3px solid var(--edge);
+      background: var(--soft);
+      text-align: center;
+    }
+    .result.pass { border-color: var(--pass); background: var(--pass-bg); }
+    .result.fail { border-color: var(--fail); background: var(--fail-bg); }
+    .result .verb {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--mute);
+      margin-bottom: 4px;
+    }
+    .result .big {
+      font-family: "Archivo Black", sans-serif;
+      font-size: clamp(2.5rem, 7vw, 4rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: var(--mute);
+    }
+    .result.pass .big { color: var(--pass); }
+    .result.fail .big { color: var(--fail); }
+    .result .why {
+      margin-top: 10px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      min-height: 1.5em;
+    }
+
+    .problem, .toast {
+      margin: 10px 14px 0;
+      padding: 12px 14px;
+      font-weight: 700;
+      line-height: 1.35;
+      display: none;
+    }
+    .problem {
+      border: 3px solid var(--fail);
+      background: var(--fail-bg);
+      color: var(--fail);
+      font-size: 1.05rem;
+    }
+    .toast {
+      border: 2px solid var(--brand);
+      background: var(--pass-bg);
+      color: var(--brand);
+    }
+    .problem.show, .toast.show { display: block; }
+
+    .body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+      padding: 12px 14px;
+      min-height: 0;
+      overflow: auto;
+    }
+    @media (max-width: 860px) {
+      .body { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 2px solid var(--edge);
+      padding: 16px;
+      min-height: 0;
+      overflow: auto;
+      align-self: start;
+      width: 100%;
+    }
+    .eyebrow {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--mute);
+      margin-bottom: 6px;
+    }
+    .product {
+      font-family: "Archivo Black", sans-serif;
+      font-size: clamp(1.4rem, 3vw, 1.95rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    .meta {
+      margin-top: 6px;
+      font-weight: 700;
+      color: var(--mute);
+    }
+    .values {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .val {
+      background: var(--soft);
+      border: 2px solid var(--edge);
+      padding: 12px;
+    }
+    .val .k {
+      display: block;
+      font-weight: 700;
+      color: var(--mute);
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+    .val .v {
+      font-family: "Archivo Black", sans-serif;
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+    .val.editing {
+      border-style: solid;
+      border-color: var(--focus);
+      background: #fff;
+    }
+    .val input.edit-field {
+      width: 100%;
+      font-family: "Archivo Black", sans-serif;
+      font-size: 1.35rem;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+      padding: 0;
+    }
+    .product-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .product-head .titles {
+      min-width: 0;
+      flex: 1;
+    }
+    .btn-edit {
+      flex-shrink: 0;
+      min-height: 48px;
+      min-width: 6.5rem;
+      padding: 10px 18px;
+      font-family: "Source Sans 3", sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      background: var(--brand);
+      color: #fff;
+      border: 3px solid #08472b;
+      cursor: pointer;
+    }
+    .btn-edit:hover:not(:disabled),
+    .btn-edit:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .btn-edit:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .edit-tip {
+      margin-top: 6px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--mute);
+    }
+    .choose-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .choose-list button {
+      min-height: 52px;
+      text-align: left;
+      padding: 12px 14px;
+      font-family: "Source Sans 3", sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      background: var(--soft);
+      color: var(--text);
+      border: 3px solid var(--edge);
+      cursor: pointer;
+    }
+    .choose-list button:hover,
+    .choose-list button:focus-visible {
+      border-color: var(--focus);
+      background: #fff;
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .choose-list .choose-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--mute);
+    }
+    .choose-list .choose-value {
+      display: block;
+      font-family: "Archivo Black", sans-serif;
+      font-size: 1.15rem;
+      margin-top: 2px;
+    }
+    .auth-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 32, 23, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 16px;
+    }
+    .auth-backdrop.show { display: flex !important; }
+    .auth-modal {
+      width: min(420px, 100%);
+      background: var(--panel);
+      border: 3px solid var(--edge);
+      padding: 20px;
+    }
+    .auth-modal h2 {
+      font-family: "Archivo Black", sans-serif;
+      font-size: 1.35rem;
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+    .auth-modal .sub {
+      font-weight: 700;
+      color: var(--mute);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      line-height: 1.3;
+    }
+    .auth-modal label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--mute);
+      margin: 10px 0 4px;
+    }
+    .auth-modal input {
+      width: 100%;
+      min-height: 48px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      border: 3px solid var(--edge);
+      color: var(--text);
+    }
+    .auth-modal input:focus {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .auth-err {
+      margin-top: 10px;
+      font-weight: 800;
+      color: var(--fail);
+      min-height: 1.3em;
+      font-size: 0.95rem;
+    }
+    .auth-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .auth-actions button {
+      min-height: 52px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+    .auth-actions .ok {
+      background: var(--go);
+      color: #fff;
+      border-color: var(--go-deep);
+    }
+    .auth-actions .cancel {
+      background: var(--soft);
+      color: var(--text);
+      border-color: var(--edge);
+    }
+    .auth-demo {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--mute);
+      line-height: 1.35;
+    }
+
+    .strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .mini {
+      border: 2px solid var(--edge);
+      background: var(--soft);
+      padding: 12px;
+    }
+    .mini b {
+      display: block;
+      font-family: "Archivo Black", sans-serif;
+      font-size: 1.65rem;
+      line-height: 1;
+    }
+    .mini span {
+      display: block;
+      margin-top: 4px;
+      font-weight: 700;
+      color: var(--mute);
+      font-size: 0.88rem;
+    }
+
+    .logo {
+      cursor: default;
+      user-select: none;
+    }
+    .demo {
+      display: none;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px dashed var(--edge);
+    }
+    .demo.show {
+      display: block;
+    }
+    .demo p {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--mute);
+      margin-bottom: 8px;
+    }
+    .demo-row {
+      display: grid;
+      gap: 6px;
+    }
+    .demo-row button {
+      width: 100%;
+      min-height: 44px;
+      border: 2px solid var(--edge);
+      background: var(--panel);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .demo-row button:hover { background: var(--soft); }
+    .demo-row button.primary-demo {
+      background: var(--pass-bg);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1.3fr 1.3fr 1.3fr 4.5rem;
+      gap: 10px;
+      flex-shrink: 0;
+      padding: 12px 14px 14px;
+      background: var(--panel);
+      border-top: 3px solid var(--edge);
+      position: relative;
+      z-index: 2;
+    }
+    @media (max-width: 800px) {
+      .actions { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 500px) {
+      .actions { grid-template-columns: 1fr; }
+    }
+    .actions > button {
+      min-height: 72px;
+      border: 3px solid transparent;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .main {
+      background: var(--go);
+      color: #fff;
+      border-color: var(--go-deep);
+      font-family: "Archivo Black", sans-serif;
+      font-size: 1.1rem;
+    }
+    .main.listen-off {
+      background: #dfe4dd;
+      border-color: var(--edge);
+      color: var(--mute);
+    }
+    .main:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .start-btn {
+      background: var(--go);
+      color: #fff;
+      border-color: var(--go-deep);
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .start-btn:disabled {
+      background: #dfe4dd;
+      border-color: var(--edge);
+      color: #6a7870;
+      opacity: 1;
+      cursor: not-allowed;
+    }
+    .stop-btn {
+      background: var(--fail);
+      color: #fff;
+      border-color: #7a1515;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .stop-btn:disabled {
+      background: #dfe4dd;
+      border-color: var(--edge);
+      color: #6a7870;
+      opacity: 1;
+      cursor: not-allowed;
+    }
+    .close-x {
+      background: var(--panel);
+      color: var(--text);
+      border: 3px solid var(--edge);
+      font-family: "Archivo Black", sans-serif;
+      font-size: 1.8rem;
+      line-height: 1;
+      min-width: 4.5rem;
+    }
+    .close-x:hover {
+      background: var(--fail-bg);
+      border-color: var(--fail);
+      color: var(--fail);
+    }
+    .mode { display: none; }
+    .card.empty-product {
+      border-color: #a56a00;
+      background: #fffaf0;
+    }
+    .flash { animation: flash 0.3s ease; }
+    @keyframes flash {
+      from { transform: scale(0.985); opacity: 0.8; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="logo" id="logo" title="BART">BART<span>Pack label check on this line</span></div>
+    <div class="lights" aria-label="System readiness">
+      <div id="lightListen" class="light on" aria-label="Live listen connected">
+        <svg class="plug" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v5H7V2zm8 0h2v5h-2V2zM6 8h12v3.5c0 3.6-2.5 6.6-5.8 7.4V22h-0.4v-3.1C8.5 18.1 6 15.1 6 11.5V8zm2 2v1.5c0 2.2 1.5 4.1 3.5 4.7h1c2-0.6 3.5-2.5 3.5-4.7V10H8z"/></svg>
+        <span>Connected</span>
+      </div>
+      <div id="lightCamera" class="light on">Camera ready</div>
+    </div>
+    <div id="lineState" class="line-state wait">Listening for the line</div>
+  </header>
+
+  <section id="result" class="result" aria-live="assertive" aria-atomic="true">
+    <div class="verb">Last pack</div>
+    <div id="resultBig" class="big">WAITING</div>
+    <p id="resultWhy" class="why">Press Manual start when ready.</p>
+  </section>
+
+  <div id="problem" class="problem" role="alert"></div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <main class="body">
+    <section class="card" id="productCard">
+      <div class="product-head">
+        <div class="titles">
+          <div class="eyebrow">Expected on the pack</div>
+          <h1 id="productName" class="product">BIO Rundertartaar 300 gr</h1>
+          <p id="productMeta" class="meta">Product 73590 · Loaded from the production order</p>
+        </div>
+        <button type="button" class="btn-edit" id="btnEdit">Edit</button>
+      </div>
+      <p id="editTip" class="edit-tip">Press Edit, enter your employee number and PIN, then choose what to change.</p>
+      <p class="last-update" id="lastUpdate" aria-live="polite"></p>
+      <div class="values" aria-label="Expected label values">
+        <div class="val" data-field="date"><span class="k">Use by date</span><span id="vDate" class="v">27-09-26</span></div>
+        <div class="val" data-field="weight"><span class="k">Weight (kg)</span><span id="vWeight" class="v">0,300</span></div>
+        <div class="val" data-field="unit"><span class="k">Price per kg</span><span id="vUnit" class="v">6,49</span></div>
+        <div class="val" data-field="pack"><span class="k">Price on pack</span><span id="vPack" class="v">1,95</span></div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="eyebrow">This shift</div>
+      <div class="strip">
+        <div class="mini"><b id="cPass">0</b><span>Passed</span></div>
+        <div class="mini"><b id="cFail">0</b><span>Taken off</span></div>
+        <div class="mini"><b id="cPlan">400</b><span>Expected</span></div>
+        <div class="mini"><b id="cLeft">400</b><span>Still to go</span></div>
+      </div>
+
+      <div class="demo" id="demoPanel" hidden>
+        <p>Trainer only</p>
+        <div class="demo-row">
+          <button type="button" class="primary-demo" id="btnRunStart">1. Production line starts (Run)</button>
+          <button type="button" id="btnRunStop">2. Production line stops (Stop)</button>
+          <button type="button" id="btnNewProduct">Send a different product</button>
+          <button type="button" id="btnCamera">Turn camera off</button>
+          <button type="button" id="btnFailNext">Make next pack fail</button>
+          <button type="button" id="btnChangeUser">Lock updates again</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="actions">
+    <button class="main" type="button" id="btnListen">Live listen on</button>
+    <button class="start-btn" type="button" id="btnOverride" disabled>Manual start</button>
+    <button class="stop-btn" type="button" id="btnStop" disabled>Manual stop</button>
+    <button class="close-x" type="button" id="btnClose" aria-label="Close">×</button>
+  </footer>
+
+  <div class="auth-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden>
+    <form class="auth-modal" id="authForm">
+      <h2 id="authTitle">Confirm to update</h2>
+      <p class="sub">Enter your employee number and PIN to change the expected label.</p>
+      <label for="authEmp">Employee number</label>
+      <input id="authEmp" name="emp" inputmode="numeric" autocomplete="username" required />
+      <label for="authPin">PIN</label>
+      <input id="authPin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required />
+      <p class="auth-err" id="authErr" role="alert"></p>
+      <div class="auth-actions">
+        <button type="button" class="cancel" id="authCancel">Cancel</button>
+        <button type="submit" class="ok" id="authOk">Confirm</button>
+      </div>
+      <p class="auth-demo">Prototype demo: 711336 / PIN 1234 · or 78021 / PIN 5678</p>
+    </form>
+  </div>
+
+  <div class="auth-backdrop" id="chooseBackdrop" role="dialog" aria-modal="true" aria-labelledby="chooseTitle" hidden>
+    <div class="auth-modal" id="chooseModal">
+      <h2 id="chooseTitle">What do you want to change?</h2>
+      <p class="sub" id="chooseSub">Choose one value. Enter saves · Escape cancels.</p>
+      <div class="choose-list" id="chooseList"></div>
+      <div class="auth-actions" style="grid-template-columns: 1fr; margin-top: 14px;">
+        <button type="button" class="cancel" id="chooseCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      {
+        name: "BIO Rundertartaar 300 gr",
+        meta: "Product 73590 · Loaded from the production order",
+        date: "27-09-26",
+        weight: "0,300",
+        unit: "6,49",
+        pack: "1,95",
+        failReason: "Use by date on the pack did not match.",
+      },
+      {
+        name: "AH Rib Karbonade 2 stuks",
+        meta: "Product 78040 · Loaded from the production order",
+        date: "24-07-25",
+        weight: "0,330",
+        unit: "8,63",
+        pack: "2,85",
+        failReason: "Price on the pack did not match.",
+      },
+    ];
+
+    const users = [
+      { id: "711336", name: "Darlington Jones", pin: "1234" },
+      { id: "78021", name: "Line operator", pin: "5678" },
+      { id: "76440", name: "Quality check", pin: "9999" },
+    ];
+
+    const state = {
+      productLoaded: true,
+      productIndex: 0,
+      cameraOk: true,
+      listening: true,
+      lineRunning: false,
+      manualOverride: false,
+      checking: false,
+      forceFailNext: false,
+      passed: 0,
+      failed: 0,
+      planned: 400,
+      timer: null,
+      operator: null,
+      editUnlocked: false,
+      pendingEdit: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const ui = {
+      lineState: $("lineState"),
+      result: $("result"),
+      resultBig: $("resultBig"),
+      resultWhy: $("resultWhy"),
+      problem: $("problem"),
+      toast: $("toast"),
+      lastUpdate: $("lastUpdate"),
+      lightListen: $("lightListen"),
+      lightCamera: $("lightCamera"),
+      productCard: $("productCard"),
+      productName: $("productName"),
+      productMeta: $("productMeta"),
+      editTip: $("editTip"),
+      btnEdit: $("btnEdit"),
+      vDate: $("vDate"),
+      vWeight: $("vWeight"),
+      vUnit: $("vUnit"),
+      vPack: $("vPack"),
+      cPass: $("cPass"),
+      cFail: $("cFail"),
+      cPlan: $("cPlan"),
+      cLeft: $("cLeft"),
+      btnListen: $("btnListen"),
+      btnOverride: $("btnOverride"),
+      btnStop: $("btnStop"),
+      btnClose: $("btnClose"),
+      btnRunStart: $("btnRunStart"),
+      btnRunStop: $("btnRunStop"),
+      btnNewProduct: $("btnNewProduct"),
+      btnCamera: $("btnCamera"),
+      btnFailNext: $("btnFailNext"),
+      btnChangeUser: $("btnChangeUser"),
+      demoPanel: $("demoPanel"),
+      logo: $("logo"),
+      authBackdrop: $("authBackdrop"),
+      authForm: $("authForm"),
+      authEmp: $("authEmp"),
+      authPin: $("authPin"),
+      authErr: $("authErr"),
+      authCancel: $("authCancel"),
+      chooseBackdrop: $("chooseBackdrop"),
+      chooseList: $("chooseList"),
+      chooseCancel: $("chooseCancel"),
+      chooseSub: $("chooseSub"),
+    };
+
+    // Demo controls are hidden on the real operator UI.
+    // Triple-click the BART logo (or open with ?demo=1) to show them for training.
+    function setDemoVisible(on) {
+      ui.demoPanel.hidden = !on;
+      ui.demoPanel.classList.toggle("show", on);
+    }
+    setDemoVisible(new URLSearchParams(location.search).has("demo"));
+
+    let logoClicks = 0;
+    let logoClickTimer = null;
+    ui.logo.addEventListener("click", () => {
+      logoClicks += 1;
+      clearTimeout(logoClickTimer);
+      logoClickTimer = setTimeout(() => {
+        logoClicks = 0;
+      }, 700);
+      if (logoClicks >= 3) {
+        logoClicks = 0;
+        const next = ui.demoPanel.hidden;
+        setDemoVisible(next);
+        toast(next ? "Trainer controls shown." : "Trainer controls hidden.");
+      }
+    });
+
+    function left() {
+      return Math.max(0, state.planned - state.passed - state.failed);
+    }
+
+    function shouldAutoCheck() {
+      return (
+        state.listening &&
+        state.cameraOk &&
+        state.productLoaded &&
+        state.lineRunning
+      );
+    }
+
+    function logUpdate(action) {
+      if (!state.operator) return;
+      const time = new Date().toLocaleTimeString("nl-NL", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+      ui.lastUpdate.textContent =
+        "Last update: " + action + " · " + state.operator.id + " · " + time;
+    }
+
+    function closeAuthModal() {
+      ui.authBackdrop.classList.remove("show");
+      ui.authBackdrop.hidden = true;
+      ui.authErr.textContent = "";
+      ui.authEmp.value = "";
+      ui.authPin.value = "";
+      state.pendingEdit = null;
+    }
+
+    function openAuthModal(pending) {
+      state.pendingEdit = pending || null;
+      ui.authErr.textContent = "";
+      ui.authBackdrop.hidden = false;
+      ui.authBackdrop.classList.add("show");
+      setTimeout(() => ui.authEmp.focus(), 10);
+    }
+
+    function closeChooseModal() {
+      ui.chooseBackdrop.classList.remove("show");
+      ui.chooseBackdrop.hidden = true;
+      ui.chooseList.innerHTML = "";
+    }
+
+    function openChooseModal() {
+      if (!state.productLoaded) return;
+      const p = products[state.productIndex];
+      const options = [
+        { field: "name", label: "Product name", value: p.name, el: () => ui.productName },
+        { field: "date", label: "Use by date", value: p.date, el: () => ui.vDate },
+        { field: "weight", label: "Weight (kg)", value: p.weight, el: () => ui.vWeight },
+        { field: "unit", label: "Price per kg", value: p.unit, el: () => ui.vUnit },
+        { field: "pack", label: "Price on pack", value: p.pack, el: () => ui.vPack },
+      ];
+      ui.chooseList.innerHTML = "";
+      if (state.operator) {
+        ui.chooseSub.textContent =
+          "Signed in as " + state.operator.id + ". Choose one value to edit.";
+      } else {
+        ui.chooseSub.textContent = "Choose one value to edit.";
+      }
+      options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.innerHTML =
+          '<span class="choose-label">' +
+          opt.label +
+          '</span><span class="choose-value">' +
+          opt.value +
+          "</span>";
+        btn.addEventListener("click", () => {
+          closeChooseModal();
+          startEdit(opt.field, opt.el());
+        });
+        ui.chooseList.appendChild(btn);
+      });
+      ui.chooseBackdrop.hidden = false;
+      ui.chooseBackdrop.classList.add("show");
+      setTimeout(() => {
+        const first = ui.chooseList.querySelector("button");
+        if (first) first.focus();
+      }, 10);
+    }
+
+    function startEditFlow() {
+      if (!state.productLoaded) {
+        toast("Load a product first (Manual start or wait for the line).");
+        return;
+      }
+      if (ui.productCard.querySelector("input.edit-field")) {
+        toast("Finish the open edit first.");
+        return;
+      }
+      if (state.editUnlocked && state.operator) {
+        openChooseModal();
+        return;
+      }
+      openAuthModal();
+    }
+
+    function plugSvg(connected) {
+      if (connected) {
+        return '<svg class="plug" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v5H7V2zm8 0h2v5h-2V2zM6 8h12v3.5c0 3.6-2.5 6.6-5.8 7.4V22h-0.4v-3.1C8.5 18.1 6 15.1 6 11.5V8zm2 2v1.5c0 2.2 1.5 4.1 3.5 4.7h1c2-0.6 3.5-2.5 3.5-4.7V10H8z"/></svg>';
+      }
+      // Unplugged: plug + slash (not colour alone)
+      return '<svg class="plug" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v5H7V2zm8 0h2v5h-2V2zM6 8h12v3.5c0 3.6-2.5 6.6-5.8 7.4V22h-0.4v-3.1C8.5 18.1 6 15.1 6 11.5V8zm2 2v1.5c0 2.2 1.5 4.1 3.5 4.7h1c2-0.6 3.5-2.5 3.5-4.7V10H8z"/><path d="M3 4.5L20.5 20" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>';
+    }
+
+    function setListenLight(connected) {
+      ui.lightListen.className = "light " + (connected ? "on" : "off");
+      ui.lightListen.setAttribute(
+        "aria-label",
+        connected ? "Live listen connected" : "Live listen not connected"
+      );
+      ui.lightListen.innerHTML =
+        plugSvg(connected) +
+        "<span>" + (connected ? "Connected" : "Not connected") + "</span>";
+      ui.btnListen.innerHTML =
+        plugSvg(connected) +
+        (connected ? "Live listen on" : "Live listen off");
+    }
+
+    function setResult(kind, title, why) {
+      ui.result.classList.remove("pass", "fail", "flash");
+      void ui.result.offsetWidth;
+      ui.result.classList.add("flash");
+      if (kind === "pass") ui.result.classList.add("pass");
+      if (kind === "fail") ui.result.classList.add("fail");
+      ui.resultBig.textContent = title;
+      ui.resultWhy.textContent = why;
+    }
+
+    function setEditableUi(on) {
+      ui.btnEdit.disabled = !on;
+      ui.editTip.hidden = !on;
+    }
+
+    function applyProduct() {
+      if (!state.productLoaded) {
+        ui.productName.textContent = "No product selected";
+        ui.productMeta.textContent = "Press Manual start, or wait for the line.";
+        ui.vDate.textContent = "—";
+        ui.vWeight.textContent = "—";
+        ui.vUnit.textContent = "—";
+        ui.vPack.textContent = "—";
+        ui.productCard.classList.add("empty-product");
+        setEditableUi(false);
+        return;
+      }
+      const p = products[state.productIndex];
+      // Do not overwrite while an edit input is open
+      if (ui.productCard.querySelector("input.edit-field")) return;
+      ui.productName.textContent = p.name;
+      ui.productMeta.textContent = p.meta;
+      ui.vDate.textContent = p.date;
+      ui.vWeight.textContent = p.weight;
+      ui.vUnit.textContent = p.unit;
+      ui.vPack.textContent = p.pack;
+      ui.productCard.classList.remove("empty-product");
+      setEditableUi(true);
+    }
+
+    const fieldLabels = {
+      name: "Product name",
+      date: "Use by date",
+      weight: "Weight (kg)",
+      unit: "Price per kg",
+      pack: "Price on pack",
+    };
+
+    function startEdit(field, displayEl) {
+      if (ui.productCard.querySelector("input.edit-field")) return;
+
+      if (!state.productLoaded) {
+        state.productLoaded = true;
+        applyProduct();
+      }
+
+      const p = products[state.productIndex];
+      const label = fieldLabels[field];
+      const current = field === "name" ? p.name : p[field];
+      const input = document.createElement("input");
+      input.className = "edit-field";
+      input.type = "text";
+      input.value = current === "—" ? "" : current;
+      input.setAttribute("aria-label", "Edit " + label);
+
+      const parent = displayEl.parentElement;
+      if (parent && parent.classList.contains("val")) {
+        parent.classList.add("editing");
+      }
+      displayEl.hidden = true;
+      parent.insertBefore(input, displayEl);
+      input.focus();
+      input.select();
+
+      let closed = false;
+      function finish(save) {
+        if (closed) return;
+        closed = true;
+        const next = input.value.trim();
+        if (save && next && next !== current) {
+          if (field === "name") {
+            p.name = next;
+            p.meta = "Label updated by " + state.operator.id;
+          } else {
+            p[field] = next;
+          }
+          logUpdate(label);
+          toast(label + " updated by " + state.operator.id);
+        }
+        input.remove();
+        displayEl.hidden = false;
+        if (parent && parent.classList.contains("val")) {
+          parent.classList.remove("editing");
+        }
+        applyProduct();
+      }
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          finish(true);
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          finish(false);
+        }
+      });
+      input.addEventListener("blur", () => finish(true));
+    }
+
+    ui.btnEdit.addEventListener("click", () => startEditFlow());
+
+    function renderCounts() {
+      ui.cPass.textContent = String(state.passed);
+      ui.cFail.textContent = String(state.failed);
+      ui.cPlan.textContent = String(state.planned);
+      ui.cLeft.textContent = String(left());
+    }
+
+    function stopTimer() {
+      if (state.timer) {
+        clearInterval(state.timer);
+        state.timer = null;
+      }
+    }
+
+    function stopChecking(reason) {
+      const was = state.checking;
+      state.checking = false;
+      state.manualOverride = false;
+      stopTimer();
+      if (was && reason) setResult("", "WAITING", reason);
+      renderStatus();
+    }
+
+    function startChecking(fromLine) {
+      if (!state.cameraOk) {
+        toast("Camera must be ready first.");
+        return;
+      }
+      if (!state.productLoaded) {
+        state.productLoaded = true;
+        applyProduct();
+      }
+      state.checking = true;
+      if (!fromLine) state.manualOverride = true;
+      stopTimer();
+      state.timer = setInterval(checkPack, 1500);
+      renderStatus();
+      setResult(
+        "pass",
+        "READY",
+        fromLine
+          ? "Line is running. Waiting for the next pack under the camera."
+          : "Manual start. Waiting for the next pack under the camera."
+      );
+      checkPack();
+    }
+
+    function syncToLine() {
+      if (!state.listening) {
+        renderStatus();
+        return;
+      }
+      if (shouldAutoCheck() && !state.checking) {
+        startChecking(true);
+      } else if (!state.lineRunning && state.checking && !state.manualOverride) {
+        stopChecking("Production stopped. Checking paused.");
+      } else {
+        renderStatus();
+      }
+    }
+
+    function checkPack() {
+      if (!state.checking) return;
+      if (left() <= 0) {
+        stopChecking("Expected packs for this demo run are finished.");
+        toast("Run finished for this demo.");
+        return;
+      }
+      const p = products[state.productIndex];
+      const fail = state.forceFailNext || Math.random() < 0.09;
+      state.forceFailNext = false;
+      if (fail) {
+        state.failed += 1;
+        setResult("fail", "TAKEN OFF", p.failReason + " Pack was taken off the line.");
+      } else {
+        state.passed += 1;
+        setResult("pass", "PASSED", "Camera read the label. It matches this run.");
+      }
+      renderStatus();
+    }
+
+    function loadProductFromLine(index) {
+      state.productIndex = index;
+      state.productLoaded = true;
+      state.passed = 0;
+      state.failed = 0;
+      applyProduct();
+      setResult(
+        "pass",
+        "PRODUCT READY",
+        "Product values loaded from the production order."
+      );
+      toast("Product received from the line.");
+    }
+
+    function renderStatus() {
+      applyProduct();
+      renderCounts();
+
+      setListenLight(state.listening);
+
+      ui.lightCamera.className = "light " + (state.cameraOk ? "on" : "off");
+      ui.lightCamera.textContent = state.cameraOk ? "Camera ready" : "Camera not ready";
+
+      ui.lineState.classList.remove("checking", "problem", "wait");
+
+      if (!state.cameraOk) {
+        ui.lineState.textContent = "Camera not ready";
+        ui.lineState.classList.add("problem");
+      } else if (state.checking) {
+        ui.lineState.textContent = state.manualOverride
+          ? "Checking (manual)"
+          : "Checking packs";
+        ui.lineState.classList.add("checking");
+      } else if (!state.listening) {
+        ui.lineState.textContent = "Not connected";
+        ui.lineState.classList.add("wait");
+      } else if (!state.productLoaded) {
+        ui.lineState.textContent = "Listening for the line";
+        ui.lineState.classList.add("wait");
+      } else if (!state.lineRunning) {
+        ui.lineState.textContent = "Line stopped";
+        ui.lineState.classList.add("wait");
+      } else {
+        ui.lineState.textContent = "Ready";
+        ui.lineState.classList.add("checking");
+      }
+
+      // Only show alert for real blockers, not "no product" (that is already on the left)
+      if (!state.cameraOk) {
+        ui.problem.textContent = "The camera is not ready. Checking cannot continue.";
+        ui.problem.classList.add("show");
+      } else if (!state.listening && !state.checking) {
+        ui.problem.textContent =
+          "Not connected. Turn Live listen on, or press Manual start.";
+        ui.problem.classList.add("show");
+      } else {
+        ui.problem.classList.remove("show");
+      }
+
+      ui.btnListen.disabled = false;
+      ui.btnListen.classList.toggle("listen-off", !state.listening);
+
+      // Manual start: always available when camera is ready (loads product if needed)
+      ui.btnOverride.disabled = !state.cameraOk || state.checking;
+      ui.btnOverride.textContent = "Manual start";
+
+      // Manual stop when checking
+      ui.btnStop.disabled = !state.checking;
+      ui.btnStop.textContent = "Manual stop";
+
+      ui.btnCamera.textContent = state.cameraOk ? "Turn camera off" : "Turn camera on";
+      ui.btnFailNext.textContent = state.forceFailNext
+        ? "Cancel forced fail"
+        : "Make next pack fail";
+      ui.btnRunStart.disabled = state.lineRunning;
+      ui.btnRunStop.disabled = !state.lineRunning;
+    }
+
+    // Demo: production Run only drives checking when Live listen is on
+    ui.btnRunStart.addEventListener("click", () => {
+      if (!state.productLoaded) loadProductFromLine(state.productIndex);
+      state.lineRunning = true;
+      state.manualOverride = false;
+      toast(
+        state.listening
+          ? "Production line started. Live listen will follow."
+          : "Production line started. Live listen is off, so use Manual start if needed."
+      );
+      syncToLine();
+    });
+
+    ui.btnRunStop.addEventListener("click", () => {
+      state.lineRunning = false;
+      state.manualOverride = false;
+      toast("Production line stopped.");
+      if (state.checking && state.listening) stopChecking("Production stopped. Checking paused.");
+      else renderStatus();
+    });
+
+    ui.btnNewProduct.addEventListener("click", () => {
+      const next = (state.productIndex + 1) % products.length;
+      stopTimer();
+      state.checking = false;
+      loadProductFromLine(next);
+      if (state.listening && state.lineRunning && state.cameraOk) {
+        startChecking(true);
+      } else {
+        renderStatus();
+      }
+      toast("New product loaded for the active run.");
+    });
+
+    ui.btnListen.addEventListener("click", () => {
+      state.listening = !state.listening;
+      if (!state.listening) {
+        if (state.checking && !state.manualOverride) {
+          stopChecking("Live listen turned off. Checking paused.");
+        } else {
+          renderStatus();
+        }
+        toast("Live listen off. Use Manual start if you need to check packs.");
+      } else {
+        toast("Live listen on. BART will follow Run and Stop from the line.");
+        syncToLine();
+      }
+    });
+
+    ui.btnStop.addEventListener("click", () => {
+      if (!state.checking) return;
+      state.lineRunning = false;
+      stopChecking("Checking stopped with Manual stop.");
+      toast("Manual stop. Turn Live listen on again, or press Manual start when ready.");
+    });
+
+    ui.btnOverride.addEventListener("click", () => {
+      if (!state.cameraOk) {
+        toast("Camera must be ready first.");
+        return;
+      }
+      startChecking(false);
+      toast("Manual start. Packs are being checked. Press Manual stop to pause.");
+    });
+
+    ui.btnCamera.addEventListener("click", () => {
+      state.cameraOk = !state.cameraOk;
+      if (!state.cameraOk) {
+        stopChecking("Camera not ready. Checking paused.");
+        toast("Camera not ready.");
+      } else {
+        toast("Camera ready.");
+        syncToLine();
+      }
+      renderStatus();
+    });
+
+    ui.btnFailNext.addEventListener("click", () => {
+      state.forceFailNext = !state.forceFailNext;
+      renderStatus();
+      toast(
+        state.forceFailNext
+          ? "The next pack will fail on purpose."
+          : "Forced fail cancelled."
+      );
+    });
+
+    ui.authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const emp = ui.authEmp.value.trim();
+      const pin = ui.authPin.value.trim();
+      const user = users.find((u) => u.id === emp && u.pin === pin);
+      if (!user) {
+        ui.authErr.textContent = "Wrong employee number or PIN.";
+        ui.authPin.value = "";
+        ui.authPin.focus();
+        return;
+      }
+      state.operator = user;
+      state.editUnlocked = true;
+      closeAuthModal();
+      toast("Verified " + user.id + ".");
+      // Wait so the Confirm click does not close the next screen
+      setTimeout(() => openChooseModal(), 60);
+    });
+
+    ui.authCancel.addEventListener("click", () => {
+      closeAuthModal();
+      toast("Update cancelled.");
+    });
+
+    ui.authBackdrop.addEventListener("click", (e) => {
+      if (e.target === ui.authBackdrop) {
+        closeAuthModal();
+      }
+    });
+
+    ui.chooseCancel.addEventListener("click", () => {
+      closeChooseModal();
+      toast("Update cancelled.");
+    });
+
+    ui.chooseBackdrop.addEventListener("click", (e) => {
+      if (e.target === ui.chooseBackdrop) {
+        closeChooseModal();
+      }
+    });
+
+    ui.btnChangeUser.addEventListener("click", () => {
+      state.editUnlocked = false;
+      state.operator = null;
+      closeChooseModal();
+      toast("Updates locked. Press Edit and enter PIN again.");
+    });
+
+    ui.btnClose.addEventListener("click", () => {
+      stopChecking("Window would close in the real app.");
+      toast("In the real app this would close the window.");
+    });
+
+    renderStatus();
+  </script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BART idea, A2 poster for Roel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Sans+3:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #e8eee6;
+      --panel: #ffffff;
+      --ink: #122017;
+      --mute: #3a4740;
+      --edge: #4f5e54;
+      --brand: #0a5c38;
+      --brand-deep: #07462b;
+      --pass-bg: #d9f0e3;
+      --fail: #9b1c1c;
+      --fail-bg: #fde8e6;
+      --soft: #f3f6f1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @page {
+      size: A2 landscape;
+      margin: 12mm;
+    }
+
+    html, body {
+      background: #b8c0b6;
+      color: var(--ink);
+      font-family: "Source Sans 3", system-ui, sans-serif;
+    }
+
+    /* A2 landscape: 594mm × 420mm */
+    .sheet {
+      width: 594mm;
+      height: 420mm;
+      margin: 16px auto;
+      padding: 16mm 18mm;
+      background:
+        radial-gradient(ellipse 55% 40% at 0% 0%, #d4e8da 0%, transparent 60%),
+        var(--bg);
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+      gap: 9mm;
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12mm;
+    }
+    .logo {
+      font-family: "Archivo Black", sans-serif;
+      font-size: 56pt;
+      line-height: 0.88;
+      letter-spacing: -0.03em;
+      color: var(--brand);
+    }
+    .logo span {
+      display: block;
+      margin-top: 3mm;
+      font-family: "Source Sans 3", sans-serif;
+      font-size: 15pt;
+      font-weight: 700;
+      color: var(--mute);
+      letter-spacing: 0;
+    }
+    .for {
+      text-align: right;
+      font-size: 14pt;
+      font-weight: 700;
+      color: var(--mute);
+      line-height: 1.4;
+    }
+    .for strong {
+      display: block;
+      font-size: 17pt;
+      color: var(--ink);
+      margin-bottom: 1.5mm;
+    }
+
+    .idea {
+      background: var(--brand);
+      color: #fff;
+      border: 3px solid var(--brand-deep);
+      padding: 9mm 10mm;
+    }
+    .idea .tag {
+      font-size: 12pt;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 3mm;
+    }
+    .idea h1 {
+      font-family: "Archivo Black", sans-serif;
+      font-size: 34pt;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      max-width: 28ch;
+    }
+    .idea p {
+      margin-top: 4mm;
+      font-size: 16pt;
+      font-weight: 700;
+      line-height: 1.4;
+      max-width: 62ch;
+      opacity: 0.96;
+    }
+
+    .section-label {
+      font-size: 12pt;
+      font-weight: 800;
+      color: var(--brand);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 4mm;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr 14mm 1fr 14mm 1fr;
+      gap: 0;
+      align-items: stretch;
+    }
+    .step {
+      background: var(--panel);
+      border: 2.5px solid var(--edge);
+      padding: 7mm 7mm;
+    }
+    .step .n {
+      font-family: "Archivo Black", sans-serif;
+      font-size: 26pt;
+      color: var(--brand);
+      line-height: 1;
+      margin-bottom: 3mm;
+    }
+    .step h2 {
+      font-family: "Archivo Black", sans-serif;
+      font-size: 20pt;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 3mm;
+    }
+    .step p {
+      font-size: 14.5pt;
+      font-weight: 700;
+      color: var(--mute);
+      line-height: 1.35;
+    }
+    .arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Archivo Black", sans-serif;
+      font-size: 28pt;
+      color: var(--brand);
+    }
+
+    .lower {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 8mm;
+      min-height: 0;
+    }
+    .box {
+      background: var(--panel);
+      border: 2.5px solid var(--edge);
+      padding: 7mm 8mm;
+      display: flex;
+      flex-direction: column;
+      gap: 5mm;
+      min-height: 0;
+    }
+    .box h3 {
+      font-family: "Archivo Black", sans-serif;
+      font-size: 18pt;
+      color: var(--brand);
+      letter-spacing: -0.02em;
+    }
+
+    .screen {
+      background: var(--soft);
+      border: 2px solid var(--edge);
+      padding: 5mm;
+      display: grid;
+      gap: 3.5mm;
+      flex: 1;
+    }
+    .screen-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 13pt;
+    }
+    .pills span {
+      display: inline-block;
+      margin-left: 2.5mm;
+      padding: 1.5mm 3mm;
+      background: var(--pass-bg);
+      border: 1.5px solid var(--brand);
+      color: var(--brand);
+      font-size: 11pt;
+      font-weight: 800;
+    }
+    .pass-block {
+      text-align: center;
+      background: var(--pass-bg);
+      border: 3px solid var(--brand);
+      padding: 6mm;
+    }
+    .pass-block .big {
+      font-family: "Archivo Black", sans-serif;
+      font-size: 36pt;
+      color: var(--brand);
+      line-height: 1;
+    }
+    .pass-block .small {
+      margin-top: 2mm;
+      font-size: 13pt;
+      font-weight: 700;
+      color: var(--mute);
+    }
+    .two {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 3.5mm;
+    }
+    .mini {
+      background: var(--panel);
+      border: 1.5px solid var(--edge);
+      padding: 4mm;
+    }
+    .mini .lab {
+      font-size: 11pt;
+      font-weight: 800;
+      color: var(--mute);
+      margin-bottom: 2mm;
+    }
+    .mini .name {
+      font-family: "Archivo Black", sans-serif;
+      font-size: 14pt;
+      line-height: 1.15;
+      margin-bottom: 3mm;
+    }
+    .grid4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2mm;
+    }
+    .grid4 div {
+      background: var(--soft);
+      border: 1px solid var(--edge);
+      padding: 2.5mm 3mm;
+      font-size: 11pt;
+      font-weight: 700;
+    }
+    .grid4 b {
+      display: block;
+      font-family: "Archivo Black", sans-serif;
+      font-size: 14pt;
+      margin-top: 1mm;
+    }
+    .btns {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 1fr 0.8fr;
+      gap: 2.5mm;
+    }
+    .btns span {
+      text-align: center;
+      font-size: 11pt;
+      font-weight: 800;
+      padding: 3.5mm 1.5mm;
+      border: 1.5px solid var(--edge);
+    }
+    .btns .g { background: var(--brand); color: #fff; border-color: var(--brand-deep); }
+    .btns .r { background: var(--fail); color: #fff; border-color: #7a1515; }
+    .btns .k { background: var(--ink); color: #fff; }
+    .btns .w { background: var(--panel); }
+    .plain {
+      font-size: 14pt;
+      font-weight: 700;
+      color: var(--mute);
+      line-height: 1.4;
+    }
+
+    .asks {
+      list-style: none;
+      display: grid;
+      gap: 4mm;
+      flex: 1;
+      align-content: start;
+    }
+    .asks li {
+      background: var(--soft);
+      border: 2px solid var(--edge);
+      padding: 5mm 5.5mm;
+      font-size: 15pt;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .asks em {
+      display: block;
+      font-style: normal;
+      font-size: 11pt;
+      font-weight: 800;
+      color: var(--brand);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2mm;
+    }
+    .yes {
+      background: var(--pass-bg);
+      border: 2.5px solid var(--brand);
+      padding: 5mm 5.5mm;
+      font-size: 15pt;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .yes strong {
+      display: block;
+      color: var(--brand);
+      font-size: 11pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2mm;
+    }
+
+    .print-hint {
+      text-align: center;
+      font-weight: 700;
+      color: #444;
+      font-size: 14px;
+      padding: 12px 0 24px;
+    }
+    .print-hint button {
+      margin-left: 10px;
+      padding: 10px 18px;
+      font-weight: 800;
+      border: 2px solid var(--brand);
+      background: var(--pass-bg);
+      color: var(--brand);
+      cursor: pointer;
+    }
+
+    @media print {
+      html, body { background: #fff; }
+      .sheet { margin: 0; box-shadow: none; }
+      .print-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header class="head">
+      <div class="logo">BART<span>Pack label check on this line</span></div>
+      <div class="for">
+        <strong>Idea for Roel de Haan</strong>
+        From Darlington Jones, intern at Hilton Foods
+      </div>
+    </header>
+
+    <section class="idea">
+      <div class="tag">The idea</div>
+      <h1>When the line runs, BART checks. When the line stops, BART stops.</h1>
+      <p>
+        The operator sees a big <strong>PASSED</strong> or <strong>TAKEN OFF</strong> for every pack.
+        Like Omega, <strong>START</strong> and <strong>STOP</strong> stay bottom right.
+        <strong>Live listen</strong> follows the line so a normal day needs less button work.
+      </p>
+    </section>
+
+    <div>
+      <div class="section-label">In three steps</div>
+      <div class="steps">
+        <article class="step">
+          <div class="n">1</div>
+          <h2>Line starts</h2>
+          <p>The product is loaded and BART gets the label values for this run.</p>
+        </article>
+        <div class="arrow" aria-hidden="true">→</div>
+        <article class="step">
+          <div class="n">2</div>
+          <h2>Camera checks</h2>
+          <p>The camera reads each pack and checks it against those values.</p>
+        </article>
+        <div class="arrow" aria-hidden="true">→</div>
+        <article class="step">
+          <div class="n">3</div>
+          <h2>Pass or take off</h2>
+          <p>If the label matches, the pack continues. If it does not, the pack is taken off.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="lower">
+      <section class="box">
+        <h3>What the operator sees</h3>
+        <div class="screen" aria-hidden="true">
+          <div class="screen-top">
+            <span>BART</span>
+            <div class="pills">
+              <span>Listen</span><span>Camera</span><span>Product</span><span>Line</span>
+            </div>
+          </div>
+          <div class="pass-block">
+            <div class="big">PASSED</div>
+            <div class="small">Label matches this run</div>
+          </div>
+          <div class="two">
+            <div class="mini">
+              <div class="lab">Expected on the pack</div>
+              <div class="name">BIO Rundertartaar 300 gr</div>
+              <div class="grid4">
+                <div>Use by <b>27-09-26</b></div>
+                <div>Weight <b>0,300</b></div>
+                <div>€ / kg <b>6,49</b></div>
+                <div>On pack <b>1,95</b></div>
+              </div>
+            </div>
+            <div class="mini">
+              <div class="lab">This shift</div>
+              <div class="grid4">
+                <div>Passed <b>9</b></div>
+                <div>Taken off <b>0</b></div>
+                <div>Expected <b>400</b></div>
+                <div>Left <b>391</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="btns">
+            <span class="g">Live listen</span>
+            <span class="w">Close</span>
+            <span class="k" style="background:#1f9d55;border-color:#0f6b38">START</span>
+            <span class="r">STOP</span>
+          </div>
+        </div>
+        <p class="plain">
+          Live listen follows the line. START and STOP sit bottom right, like Omega.
+          The big result stays in the middle so PASS or TAKE OFF is obvious.
+        </p>
+      </section>
+
+      <section class="box">
+        <h3>Please tell us</h3>
+        <ul class="asks">
+          <li>
+            <em>Question 1</em>
+            Can we build this operator screen in the internship, or should it wait?
+          </li>
+          <li>
+            <em>Question 2</em>
+            Can BART follow the line for real? Do we get a clear Run and Stop signal from production?
+          </li>
+          <li>
+            <em>Question 3</em>
+            Where should the pack counts come from, so Passed, Taken off and Expected stay correct?
+          </li>
+        </ul>
+        <div class="yes">
+          <strong>What we need today</strong>
+          A yes on the idea itself: a simple floor screen that follows the line.
+          The details and phone version can wait.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <p class="print-hint">
+    Print tip: in Chrome choose Print, then paper size <strong>A2</strong>, landscape, and turn Background graphics on.
+    <button type="button" onclick="window.print()">Print / Save as PDF</button>
+  </p>
+</body>
+</html>

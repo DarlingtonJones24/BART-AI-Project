@@ -7,12 +7,22 @@ __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
+.Python
 
 # Generated at runtime
 logs/
 output/
 
-# OS
+# Editor / OS
+.idea/
+.vscode/
 Thumbs.db
 Desktop.ini
 ~$*.docx
+*.bak
+
+# BART captures and generated result files
+output1/
+output2/
+output1.zip
+output2.zip
