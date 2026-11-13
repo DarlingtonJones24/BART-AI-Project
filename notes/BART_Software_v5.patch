@@ -1,0 +1,511 @@
+--- ../src_copy/LabelIntegration/src/BART_Software.py	2026-11-06 12:24:02.198272209 +0100
++++ BART_Software_v5.py	2026-11-13 09:59:07.227870778 +0100
+@@ -20,6 +20,7 @@
+ import xml.etree.ElementTree as ET
+ import threading
+ import queue
++import re
+ 
+ from get_label import get_label_xml, save_label_xml
+ from fill_label import production_expected_values, non_applicable_label_fields
+@@ -177,6 +178,10 @@
+     
+     
+     global HOST, PORT, THRESH_HIGH, THRESH_LOW, MIN_DETECTIONS, COOLDOWN_SEC, STABLE_FRAMES
++    # FIX (v2.3): read_teken_alone() writes the position result to the module
++    # variable etiket_binnen_grenzen_1, but main() used its own local copy, so
++    # the final decision never saw the result and could never approve a pack.
++    global etiket_binnen_grenzen_1
+     global last_capture, history, armed, IMAGE_FOLDER, ZIP_PATH, IMAGE_FOLDER2, ZIP_PATH2
+     ##### configuraties model #################
+     HOST = '10.31.79.12'     # <-- IP of your HOST computer
+@@ -211,6 +216,109 @@
+     IMAGE_FOLDER = str(project_dir / "output1")
+     ZIP_PATH = str(project_dir / "output1.zip")
+     IMAGE_FOLDER2 = str(project_dir / "output2")
++    # FIX (v2.1): names of label fields whose OCR crop comes straight from the
++    # YOLO field detection (instead of the calculated template position).
++    detected_field_crops = set()
++    # FIX (v4): on the packing line the label never lies upside down. Reading
++    # the 180-degree rotated crop only produced wrong candidates (e.g. '898'
++    # for 8,63) and doubled the OCR time. Set BART_UPRIGHT_ONLY=0 to read both.
++    UPRIGHT_ONLY = os.environ.get("BART_UPRIGHT_ONLY", "1") == "1"
++    CANDIDATES_PER_FIELD = 3 if UPRIGHT_ONLY else 6
++    # FIX (v4): every capture is appended to test_results/results_log.csv (one
++    # row per field) and its crops + photo are kept, so accuracy can be
++    # measured over many captures with tools/summarize_results.py.
++    TEST_RESULTS_DIR = project_dir / "test_results"
++
++    def log_capture_result(foto_nr, label_lookup, field_names, expected_values,
++                           read_values, field_matches, field_consensus_list,
++                           rotation_ok, position_ok, approved, status):
++        import csv
++        try:
++            TEST_RESULTS_DIR.mkdir(parents=True, exist_ok=True)
++            run_id = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
++            csv_path = TEST_RESULTS_DIR / "results_log.csv"
++            new_file = not csv_path.exists()
++            label_name = (label_lookup or {}).get("label_name", "")
++            with open(csv_path, "a", newline="", encoding="utf-8") as handle:
++                writer = csv.writer(handle, delimiter=";")
++                if new_file:
++                    writer.writerow([
++                        "run_id", "photo", "label", "field", "expected", "read",
++                        "match", "consensus", "rotation_ok", "position_ok",
++                        "approved", "status", "upright_only",
++                    ])
++                for position, field_name in enumerate(field_names):
++                    writer.writerow([
++                        run_id, foto_nr, label_name, field_name,
++                        expected_values[position] if position < len(expected_values) else "",
++                        read_values[position] if position < len(read_values) else "",
++                        bool(field_matches[position]) if position < len(field_matches) else False,
++                        bool(field_consensus_list[position]) if position < len(field_consensus_list) else False,
++                        bool(rotation_ok), bool(position_ok), bool(approved), status,
++                        UPRIGHT_ONLY,
++                    ])
++            # Keep this capture's crops and photo (output1 is cleared each capture).
++            keep_dir = TEST_RESULTS_DIR / "captures" / f"{run_id}_foto{foto_nr}"
++            keep_dir.mkdir(parents=True, exist_ok=True)
++            debug_dir = Path(IMAGE_FOLDER) / "ocr_debug" / f"capture_{foto_nr}"
++            if debug_dir.exists():
++                for crop in debug_dir.glob("*_crop.png"):
++                    shutil.copy2(crop, keep_dir / crop.name)
++            photo = Path(IMAGE_FOLDER) / f"captured_foto_{foto_nr}.jpg"
++            if photo.exists():
++                shutil.copy2(photo, keep_dir / photo.name)
++            print(f"Test result logged: {csv_path}")
++        except Exception as error:
++            print(f"Could not log test result: {error}")
++    # FIX (v2.2): the label box as detected (not rotated), used by the
++    # position check: [min_x, max_x, min_y, max_y] in pixels.
++    current_label_box = []
++
++    def extract_field_value(text, field_name):
++        # FIX (v2.3): pick the value with the expected shape out of the OCR text.
++        text = str(text)
++        name = str(field_name).casefold()
++        if "weight" in name or "gewicht" in name:
++            pattern = r"\d+\s*[,.]\s*\d{3}"          # 0,400
++            pick_last = False
++        elif "date" in name or "datum" in name:
++            pattern = r"\d{2}\s*\D?\s*\d{2}\s*\D?\s*\d{2}(?:\d{2})?"   # 23-07-25
++            pick_last = False
++        elif any(token in name for token in ("unit", "emark", "/kg", "per kg")):
++            pattern = r"(?<![\d,.])\d+\s*[,.]\s*\d{2}(?!\d)"   # 8,63 (price per kg)
++            pick_last = False
++        elif "price" in name or "prijs" in name:
++            pattern = r"(?<![\d,.])\d+\s*[,.]\s*\d{2}(?!\d)"   # 3,99 (pack price is right-most)
++            pick_last = True
++        else:
++            return text
++        cleaned = text.replace("o", "0").replace("O", "0")
++        # FIX (v5): '0,3308,63' (weight and price per kg read as one word)
++        # -> '0,330 8,63', so both numbers can be found.
++        cleaned = re.sub(r"(\d[,.]\d{3})(?=\d)", r"\1 ", cleaned)
++        matches = re.findall(pattern, cleaned)
++        if not matches:
++            # FIX (v3): a reading without the right shape (e.g. upside-down
++            # '898' for 8,63) is not a valid candidate, so it cannot win the vote.
++            return ""
++        return matches[-1] if pick_last else matches[0]
++
++    def is_unit_price_field(field_name):
++        name = str(field_name).casefold()
++        return any(token in name for token in ("unit", "emark", "/kg", "per kg"))
++
++    def detection_class_for_field(field_name):
++        # YOLO classes in this model: 0 = date, 1 = label, 2 = weight, 3 = price, 4 = package
++        name = str(field_name).casefold()
++        if "weight" in name or "gewicht" in name:
++            return 2
++        if "date" in name or "datum" in name:
++            return 0
++        if ("price" in name or "prijs" in name) and not any(
++            token in name for token in ("unit", "emark", "/kg", "per kg")
++        ):
++            return 3
++        return None
+     ZIP_PATH2 = str(project_dir / "output2.zip")
+     
+     
+@@ -648,6 +756,10 @@
+ 
+         def format_ocr_for_xml(value, field_name, expected_value):
+             raw_value = "" if value is None else str(value).strip()
++            # FIX (v2.2): show a clean value in the result XML for number
++            # fields: drop the estimated sign and read a letter o as zero.
++            if any(token in str(field_name).casefold() for token in ("weight", "gewicht", "price", "prijs", "date", "datum")):
++                raw_value = raw_value.rstrip("℮eE€cC ").replace("o", "0").replace("O", "0")
+             digits = normaliseer(raw_value)
+             field_name = str(field_name).casefold()
+             expected_value = str(expected_value)
+@@ -684,6 +796,20 @@
+ 
+             return raw_value
+ 
++        def separator_position_matches(found, expected):
++            # Number of digits after the last ',' or '.' must match, if OCR saw one.
++            def digits_after_separator(value):
++                value = str(value)
++                last = max(value.rfind(","), value.rfind("."))
++                if last < 0:
++                    return None
++                return sum(ch.isdigit() for ch in value[last + 1:])
++            expected_after = digits_after_separator(expected)
++            found_after = digits_after_separator(found)
++            if expected_after is None or found_after is None or "-" in str(expected):
++                return True
++            return expected_after == found_after
++
+         gevonden_tekst = []
+         verwacht_tekst = []
+         field_names = list(tekst_dict.keys())
+@@ -696,9 +822,14 @@
+             )
+             # An expected value must exist and OCR must have returned matching
+             # text. Missing input or a missing crop can never compare as pass.
++            # FIX (v2): ignore a trailing estimated sign (℮) on the weight and,
++            # when OCR did read a decimal separator, require it in the same
++            # position as in the expected value (3,99 must not match 39,9).
++            found_clean = raw_value.rstrip("℮eE€cC ")
++            found_normalized = normaliseer(found_clean)
+             check_labels[index] = bool(expected_normalized) and (
+                 expected_normalized == found_normalized
+-            )
++            ) and separator_position_matches(found_clean, expected_display)
+             print(f"{field_name}: expected={expected_normalized!r}, found={found_normalized!r}")
+             gevonden_tekst.append(
+                 format_ocr_for_xml(raw_value, field_name, expected_display)
+@@ -769,11 +900,16 @@
+         global tijd_Easy
+         tijd_Easy = 0
+     
+-        label_points = [point for polygon in etiket for point in polygon]
+-        min_x_etiket = min(point[0] for point in label_points)
+-        max_x_etiket = max(point[0] for point in label_points)
+-        min_y_etiket = min(point[1] for point in label_points)
++        label_points = [point for polygon in etiket for point in polygon]
++        min_x_etiket = min(point[0] for point in label_points)
++        max_x_etiket = max(point[0] for point in label_points)
++        min_y_etiket = min(point[1] for point in label_points)
+         max_y_etiket = max(point[1] for point in label_points)
++        if current_label_box and os.environ.get("BART_POSITION_MODE", "inside_package") == "inside_package":
++            # FIX (v2.2): use the detected label box itself. The rotated copy
++            # is turned by the estimated angle (incl. a fixed 0.12 rad offset),
++            # which makes it look bigger than the real label.
++            min_x_etiket, max_x_etiket, min_y_etiket, max_y_etiket = current_label_box
+     
+         hoekpunten_vak_etiket = None
+     
+@@ -785,7 +921,25 @@
+         for bbox, label_echt in zip(XML_boundingboxes, labels):
+             hoekpunten = bbox
+     
+-            if label_echt == 0:
++            if label_echt == 0 and os.environ.get("BART_POSITION_MODE", "inside_package") == "inside_package":
++                # FIX (v2.2): the old check used fixed ratios (0.9/12, 1.7/9.5,
++                # 4.2/12, 6.3/9.5) that fit one tray and one label only, so it
++                # failed for this pack even with the label in a normal place.
++                # New rule: the whole label must lie on the detected package,
++                # with a small tolerance (default 5% of the package size) for
++                # box inaccuracy. Set BART_POSITION_MODE=legacy for the old rule.
++                tolerance = float(os.environ.get("BART_POSITION_TOLERANCE", "0.05"))
++                package_x = [point[0] for point in hoekpunten]
++                package_y = [point[1] for point in hoekpunten]
++                package_w = max(package_x) - min(package_x)
++                package_h = max(package_y) - min(package_y)
++                left = min(package_x) - tolerance * package_w
++                right = max(package_x) + tolerance * package_w
++                top = min(package_y) - tolerance * package_h
++                bottom = max(package_y) + tolerance * package_h
++                hoekpunten_vak_etiket = [(left, bottom), (right, bottom), (right, top), (left, top)]
++
++            elif label_echt == 0:
+                 breedte_product = int(np.linalg.norm(np.array(hoekpunten[0]) - np.array(hoekpunten[1])))
+                 hoogte_product = int(np.linalg.norm(np.array(hoekpunten[0]) - np.array(hoekpunten[3])))
+     
+@@ -832,6 +986,11 @@
+                     margin_bottom = max(5, int(round(field_height * 0.15)))
+                 else:
+                     margin_top = margin_bottom = max(5, int(round(field_height * 0.15)))
++                if label_echt in detected_field_crops:
++                    # FIX (v2.1): a detected box already sits on the printed
++                    # value, so use small, equal margins on every side.
++                    margin_left = margin_right = max(8, int(round(field_width * 0.10)))
++                    margin_top = margin_bottom = max(6, int(round(field_height * 0.20)))
+                 output_size = (
+                     field_width + margin_left + margin_right,
+                     field_height + margin_top + margin_bottom,
+@@ -852,7 +1011,7 @@
+                 # band around the mapped price row (including a safety margin
+                 # above/below the glyphs) before resizing. This scales with
+                 # the captured field dimensions and camera distance.
+-                if "pack price" in field_name_normalized:
++                if "pack price" in field_name_normalized and label_echt not in detected_field_crops:
+                     price_band_top = int(round(transformed_img.height * 0.17))
+                     price_band_bottom = int(round(transformed_img.height * 0.72))
+                     if price_band_bottom - price_band_top >= 12:
+@@ -881,10 +1040,10 @@
+ 
+                 # OCR both orientations using grayscale, enhanced grayscale, and
+                 # Otsu thresholding. Save each candidate in local-test mode.
+-                for orientation, oriented_img in (
+-                    ("normal", transformed_img),
+-                    ("rotated180", transformed_img.rotate(180)),
+-                ):
++                orientations = [("normal", transformed_img)]
++                if not UPRIGHT_ONLY:
++                    orientations.append(("rotated180", transformed_img.rotate(180)))
++                for orientation, oriented_img in orientations:
+                     gray = oriented_img.convert("L")
+                     candidates = (
+                         ("gray", gray),
+@@ -1257,7 +1416,10 @@
+         verschil_hoek = abs(hoek_XML)- abs(hoek_detecties) + correctie_nummer
+         rotatie = ((verschil_hoek) * 180 / math.pi)
+ 
+-        if 4 < rotatie < -4:  #
++        if 4 < rotatie < -4:  # NOTE (v2): this test is never true, so every label with
++                              # less than 25 degrees rotation goes to the 'else' branch
++                              # and gets crops. Kept as-is on purpose: the crop code
++                              # below only runs when roteren is True.
+             print("✅ Image is rotated properlyd")
+             afb_orig = afb_obb
+         elif abs(rotatie) > 25:
+@@ -1341,14 +1503,14 @@
+             })
+     
+    # Results section with attributes (no spaces in tag names)amen)
+-        result_attributes = {
+-            "etiketGoedGedraaid": str(bool(etiket_rotatie)).lower(),
+-            "etiketBinnenGrenzen": str(bool(etiket_in_grens)).lower()
+-        }
+-        if ocr_consensus is not None:
+-            result_attributes["ocrConsensus"] = str(
+-                len(ocr_consensus) == len(list(ocr_labels)) and all(ocr_consensus)
+-            ).lower()
++        result_attributes = {
++            "etiketGoedGedraaid": str(bool(etiket_rotatie)).lower(),
++            "etiketBinnenGrenzen": str(bool(etiket_in_grens)).lower()
++        }
++        if ocr_consensus is not None:
++            result_attributes["ocrConsensus"] = str(
++                len(ocr_consensus) == len(list(ocr_labels)) and all(ocr_consensus)
++            ).lower()
+         res = ET.SubElement(root, "Resultaten", attrib=result_attributes)
+     
+         # OCR-resultaten
+@@ -1362,10 +1524,10 @@
+         print(type(ocr_labels), type(ocr_resultaten))
+         items = zip(list(ocr_labels), list(ocr_resultaten), gevonden_lijst, verwacht_lijst)
+     
+-        for item_index, (lbl, txt, gevonden, verwacht) in enumerate(items):
+-            item_attributes = {"label": str(lbl)}
+-            if ocr_consensus is not None and item_index < len(ocr_consensus):
+-                item_attributes["ocrConsensus"] = str(bool(ocr_consensus[item_index])).lower()
++        for item_index, (lbl, txt, gevonden, verwacht) in enumerate(items):
++            item_attributes = {"label": str(lbl)}
++            if ocr_consensus is not None and item_index < len(ocr_consensus):
++                item_attributes["ocrConsensus"] = str(bool(ocr_consensus[item_index])).lower()
+             item = ET.SubElement(ocr_el, "Item", attrib=item_attributes)
+             item.text = ('' if txt is None else str(txt))
+             res = ET.SubElement(ocr_el, "Item", attrib={
+@@ -1651,20 +1813,36 @@
+                     # Six predictions per field: three treatments at each
+                     # orientation. Require agreement; abstain when they differ.
+                     def normalize_candidate(text):
+-                        text = str(text).casefold()
+-                        for source, target in (("o", "0"), ("i", "1"), ("!", "")):
++                        # FIX (v2): the weight crop often includes the printed
++                        # estimated sign (℮), which OCR returns as 'e', 'c' or '€'
++                        # on some photos and not on others. Strip it from the end
++                        # so the same label always gives the same value.
++                        text = str(text).casefold().strip()
++                        text = text.rstrip("℮e€c ")
++                        for source, target in (("o", "0"), ("i", "1"), ("l", "1"), ("!", "")):
+                             text = text.replace(source, target)
+                         return "".join(character for character in text if character.isalnum())
+ 
+-                    ocr_field_count_matches = expected_ocr_results // 6 == len(tekst_dict)
++                    ocr_field_count_matches = expected_ocr_results // CANDIDATES_PER_FIELD == len(tekst_dict)
+                     if not ocr_field_count_matches:
+                         print(
+-                            f"OCR generated crops for {expected_ocr_results // 6} of "
++                            f"OCR generated crops for {expected_ocr_results // CANDIDATES_PER_FIELD} of "
+                             f"{len(tekst_dict)} configured label fields."
+                         )
+                     field_consensus = []
+-                    for field_index in range(expected_ocr_results // 6):
+-                        candidate_indexes = range(field_index * 6, field_index * 6 + 6)
++                    for field_index in range(expected_ocr_results // CANDIDATES_PER_FIELD):
++                        candidate_indexes = range(field_index * CANDIDATES_PER_FIELD, field_index * CANDIDATES_PER_FIELD + CANDIDATES_PER_FIELD)
++                        # FIX (v2.3): the detected weight box can also contain the
++                        # price per kg ('0,330 8,63' was read as '0,3308,63').
++                        # Keep only the part that has the shape of this field.
++                        current_field_name = (
++                            list(tekst_dict.keys())[field_index]
++                            if field_index < len(tekst_dict) else ""
++                        )
++                        for index in candidate_indexes:
++                            gelezen_tekst[index] = extract_field_value(
++                                gelezen_tekst[index], current_field_name
++                            )
+                         groups = {}
+                         for index in candidate_indexes:
+                             normalized = normalize_candidate(gelezen_tekst[index])
+@@ -1694,11 +1872,15 @@
+                         # the upside-down image to agree rejected clear upright
+                         # readings in recent camera logs.
+                         agreement_groups = []
++                        field_start = field_index * CANDIDATES_PER_FIELD
+                         for indexes in groups.values():
+-                            for orientation_start in (0, 3):
++                            for orientation_start in range(0, CANDIDATES_PER_FIELD, 3):
++                                # FIX (v2): compare the position INSIDE this field's
++                                # six candidates. The old code used the global index,
++                                # so only the first field could ever reach consensus.
+                                 orientation_indexes = [
+                                     index for index in indexes
+-                                    if orientation_start <= index < orientation_start + 3
++                                    if orientation_start <= index - field_start < orientation_start + 3
+                                 ]
+                                 if len(orientation_indexes) >= 2:
+                                     agreement_groups.append(orientation_indexes)
+@@ -1711,7 +1893,7 @@
+                         print(
+                             f"OCR candidates for {field_name}: "
+                             + ", ".join(
+-                                f"{('normal' if index % 6 < 3 else 'rotated180')}/"
++                                f"{('normal' if (index - field_index * CANDIDATES_PER_FIELD) < 3 else 'rotated180')}/"
+                                 f"{('gray', 'contrast', 'otsu')[index % 3]}="
+                                 f"{gelezen_tekst[index]!r} ({gelezen_scores[index]:.2f})"
+                                 for index in candidate_indexes
+@@ -1768,15 +1950,15 @@
+                     gelezen_scores = []
+                     expected_ocr_results = 0
+                     check_labels, gevonden_lijst, verwacht_lijst = controleren_tekst(tekst_resultaten, PG_lijst)
+-                    all_ocr_consensus = (
+-                        len(field_consensus) == len(tekst_dict)
+-                        and all(field_consensus)
+-                    )
+-                    for field_index, has_consensus in enumerate(field_consensus):
+-                        if not has_consensus:
+-                            field_name = list(tekst_dict.keys())[field_index]
+-                            print(
+-                                f"{field_name}: OCR candidates did not reach consensus."
++                    all_ocr_consensus = (
++                        len(field_consensus) == len(tekst_dict)
++                        and all(field_consensus)
++                    )
++                    for field_index, has_consensus in enumerate(field_consensus):
++                        if not has_consensus:
++                            field_name = list(tekst_dict.keys())[field_index]
++                            print(
++                                f"{field_name}: OCR candidates did not reach consensus."
+                             )
+                     eind_model = timer()
+                     rest_begin = timer()
+@@ -1788,8 +1970,8 @@
+                     correct_model = (
+                         len(check_labels) == len(tekst_dict)
+                         and ocr_field_count_matches
+-                        and all(check_labels.values())
+-                        and all_ocr_consensus
++                        and all(check_labels.values())
++                        and all_ocr_consensus
+                         and goede_rotatie
+                         and etiket_binnen_grenzen_1
+                     )
+@@ -1814,6 +1996,12 @@
+                         verification_status = "LAYOUT_ONLY"
+                         print("Final label result: NOT VERIFIED; no production values were attached to this capture.")
+                     
++                    log_capture_result(
++                        genomen_foto, label_lookup, list(tekst_dict.keys()),
++                        verwacht_lijst, gevonden_lijst, list(check_labels.values()),
++                        field_consensus, goede_rotatie, etiket_binnen_grenzen_1,
++                        correct_model, verification_status,
++                    )
+                     result_dir = save_dir2 if local_test_mode else IMAGE_FOLDER2
+                     xml_pad = maak_xml(
+                         correct_model, genomen_foto, labels, waardes, gevonden_lijst,
+@@ -1975,7 +2163,16 @@
+                 
+                 aantal_goed = 0
+                 try:
+-                    frames = video_output.getAll() #Dit verzameld de frames tot en met q_size
++                    # FIX (v2): the queue keeps up to 3 old frames (at 2 fps that is
++                    # up to 1.5 s old). Throw those away and wait for frames taken
++                    # AFTER the trigger, so the photo always shows the current pack.
++                    # Set BART_FRESH_FRAMES=0 to use the original getAll() behaviour.
++                    if os.environ.get("BART_FRESH_FRAMES", "1") == "1":
++                        video_output.tryGetAll()
++                        frames_per_trigger = int(os.environ.get("BART_FRAMES_PER_TRIGGER", "2"))
++                        frames = [video_output.get() for _ in range(max(1, frames_per_trigger))]
++                    else:
++                        frames = video_output.getAll()
+                 except Exception as error:
+                     if "MessageQueue was closed" not in str(error):
+                         raise
+@@ -2281,11 +2478,51 @@
+                                         )
+ 
+                             # Build template field crops from the detected or estimated label region.
++                            current_label_box.clear()
+                             if etiket_afb is not None:
++                                current_label_box.extend(
++                                    [float(etiket_afb[2]), float(etiket_afb[3]), float(etiket_afb[0]), float(etiket_afb[1])]
++                                )
+                                 XML_rechthoeken, XML_labels, etiket_punten = xml_box(
+                                     format_hoek, etiket_afb, labels_xml, Width, Height,
+                                     hoek, rotatie, afb_obb_1
+                                 )
++                                # FIX (v2.1): the calculated template position moves
++                                # with small changes in the label box, which cut off
++                                # digits (e.g. weight read as '.0,40'). When YOLO
++                                # detected the field itself, crop that box instead.
++                                detected_field_crops.clear()
++                                if os.environ.get("BART_CROP_FROM_DETECTION", "1") == "1":
++                                    for field_position, field_name in enumerate(XML_labels):
++                                        class_id = detection_class_for_field(field_name)
++                                        if class_id is None and is_unit_price_field(field_name):
++                                            # FIX (v5): the model has no class for the price
++                                            # per kg. Its calculated crop caught a mark at
++                                            # the edge ('8,631', '8,63F'), while the detected
++                                            # weight box shows '0,330 8,63' cleanly. Use the
++                                            # weight box; extract_field_value() keeps 8,63.
++                                            class_id = 2
++                                        if class_id is None:
++                                            continue
++                                        detected_box = next(
++                                            (
++                                                box for box, detected_class in zip(
++                                                    unieke_rechthoeken_obb, unieke_klassen_obb
++                                                )
++                                                if int(detected_class) == class_id
++                                            ),
++                                            None,
++                                        )
++                                        if detected_box is not None:
++                                            XML_rechthoeken[field_position] = [
++                                                (float(point[0]), float(point[1])) for point in detected_box
++                                            ]
++                                            detected_field_crops.add(field_name)
++                                    print(
++                                        "OCR crop source: detected box for "
++                                        + (", ".join(sorted(detected_field_crops)) or "no fields")
++                                        + "; template position for the rest."
++                                    )
+                                 # Preserve the existing package-boundary check when available.
+                                 for bbox, labels in zip(rechthoeken, unieke_klassen_obb):
+                                     if int(labels) == 4:
+@@ -2300,7 +2537,7 @@
+                             )
+                         else:
+                             ocr_fields_sent = 0
+-                        expected_ocr_results = ocr_fields_sent * 6
++                        expected_ocr_results = ocr_fields_sent * CANDIDATES_PER_FIELD
+                         if not ocr_fields_sent:
+                             print("No label text crops were created for OCR.")
+                             # Still write a complete, explicit failed result for
