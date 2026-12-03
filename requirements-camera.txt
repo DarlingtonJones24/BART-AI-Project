@@ -1,0 +1,10 @@
+# Python packages BART needs when it runs ON the camera (oakapp).
+# No pyodbc: the camera reads the exported catalog folder instead of SQL.
+#
+# Pin the same versions as the laptop, where BART was tested. On the laptop:
+#   ..\.venv\Scripts\python.exe -m pip freeze | findstr /i "depthai numpy pillow"
+# and copy the versions here (e.g. depthai-nodes==0.3.x).
+depthai==3.10.0
+depthai-nodes
+numpy
+pillow

@@ -26,3 +26,15 @@ output1/
 output2/
 output1.zip
 output2.zip
+
+# Test photos and crops (large); results_log.csv and summary.md stay in Git
+test_results/captures/
+
+# Exported from World View (contains product prices); rebuild with tools\export_catalog.py
+catalog/
+# Run-time data folder when BART_DATA_DIR points inside the project
+data/
+# Camera deploy (made by tools\camera_deploy.ps1)
+deploy/wheels/
+deploy/bundle/
+camera_results/

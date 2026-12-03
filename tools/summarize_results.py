@@ -1,6 +1,6 @@
 """Summarise BART test captures.
 
-Reads test_results/results_log.csv (written by BART_Software_v4.py) and prints:
+Reads test_results/results_log.csv (written by src/BART_Software.py) and prints:
   * per field: how often the value was read correctly and how often the
     readings agreed (consensus);
   * per capture: approved or not, and why not;
@@ -38,7 +38,7 @@ def main():
     args = parser.parse_args()
 
     if not LOG.exists():
-        print(f"No log found at {LOG}. Run BART_Software_v4.py first.")
+        print(f"No log found at {LOG}. Run src\\BART_Software.py first.")
         return
 
     with open(LOG, newline="", encoding="utf-8") as handle:

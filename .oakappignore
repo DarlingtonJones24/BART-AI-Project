@@ -1,0 +1,21 @@
+# Files that are NOT copied into the camera app.
+.git/
+.venv/
+**/__pycache__/
+*.pyc
+notes/
+reference/
+Samples/
+test_results/
+output/
+output1/
+output2/
+logs/
+data/
+*.zip
+*.docx
+*.ps1
+run.cmd
+.env
+deploy/
+camera_results/

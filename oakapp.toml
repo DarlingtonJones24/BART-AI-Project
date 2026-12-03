@@ -1,0 +1,64 @@
+# BART as an app that runs on the OAK4 camera itself (standalone mode).
+# The Digi then sends its pack messages to the camera: 172.16.193.243:7000.
+#
+# Build and install: see README.md, section "Run BART on the camera".
+# Building needs the camera to have internet access once (to download the
+# base image and Python packages). The finished .oakapp file can then be
+# installed on a camera without internet.
+
+identifier = "nl.hiltonfoods.bart"
+app_version = "0.10.0"
+
+# Files are copied to /app; run from there so relative paths also work.
+cwd = "/app"
+entrypoint = ["bash", "-c", "python3 -u /app/src/BART_Software.py"]
+
+# Start again automatically if BART stops because of an error.
+restart_policy = "on-failure"
+stop_grace_period = "10s"
+
+prepare_container = [
+    { type = "RUN", command = "apt-get update" },
+    { type = "RUN", command = "apt-get install -y python3 python3-pip" },
+    { type = "COPY", source = "requirements-camera.txt", target = "requirements-camera.txt" },
+    { type = "RUN", command = "pip3 install -r /app/requirements-camera.txt --break-system-packages" },
+]
+
+prepare_build_container = []
+build_steps = []
+
+[env]
+# Label layouts and product data exported from World View
+# (python tools\export_catalog.py on the PC, then rebuild the app).
+BART_CATALOG_DIR = "/app/catalog"
+# Which of the Digi's labellers BART checks. Confirm with the line manager.
+BART_LABELLER_SLOT = "1"
+# SAFE START: test mode, the reject signal is OFF. Set to "0" only after the
+# camera has been tested on the line and the manager approves.
+BART_LOCAL_TEST_MODE = "1"
+# Photos and results; only the newest captures are kept.
+BART_DATA_DIR = "/app/data"
+BART_KEEP_CAPTURES = "200"
+# Camera speed: 10 frames per second, 2 fresh frames per pack.
+BART_CAMERA_FPS = "10"
+BART_FRAMES_PER_TRIGGER = "2"
+# "message" = photo when the Digi message arrives (pack already under the
+# camera). Switch to "sensor" once the photo-eye is wired to the brown wire
+# (GPIO 27): then the photo is taken when the pack reaches the camera.
+BART_TRIGGER_MODE = "message"
+# Seconds a message may wait for its pack at the sensor (sensor mode).
+BART_MESSAGE_MAX_AGE = "20"
+# Photos kept: "rejects" = rejected packs + 1 in BART_SAMPLE_APPROVED approved.
+BART_SAVE_PHOTOS = "rejects"
+BART_SAMPLE_APPROVED = "50"
+
+# Base image written as a table: this form also works on Luxonis OS older
+# than 1.40 (the camera had 1.31.2 on 13-11-2026).
+[base_image]
+api_url = "https://registry-1.docker.io"
+service = "registry.docker.io"
+oauth_url = "https://auth.docker.io/token"
+auth_type = "repository"
+auth_name = "luxonis/oakapp-base"
+image_name = "luxonis/oakapp-base"
+image_tag = "1.2.6"

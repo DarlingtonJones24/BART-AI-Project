@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="nl" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8" />
+<meta name="google" content="notranslate" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BART – Etiketcontrole</title>
+<!--
+  BART operator screen (view only), served by BART on the camera:
+  http://172.16.193.243:8080 . Reads /api/status every second.
+  One question per glance: is this pack good? If not: which value, and what to do.
+  Opened as a file or with ?demo=1 it shows demo data (buttons at the bottom).
+  No internet needed: no external fonts, scripts or images.
+-->
+<style>
+  :root {
+    --bg: #eef1ec;
+    --panel: #ffffff;
+    --text: #102017;
+    --mute: #45524a;
+    --line: #c9d2c8;
+    --go: #0a5c38;
+    --stop: #a11d1d;
+    --stop-soft: #fde6e3;
+    --warn: #8a5300;
+    --warn-bg: #fff1cf;
+    --idle: #5c6b60;
+    --focus: #005fcc;
+    --font: "Segoe UI", "Source Sans 3", Arial, sans-serif;
+    --heavy: "Segoe UI Black", "Arial Black", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--k, 1)); }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 1rem; display: flex; flex-direction: column; overflow-y: auto; }
+  button { font-family: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* top: name, clock, language */
+  .top { display: flex; align-items: center; gap: 1rem; padding: 0.6rem 1.1rem; }
+  .logo { font-family: var(--heavy); font-weight: 900; font-size: 1.7rem; color: var(--go); line-height: 1; }
+  .logo span { font-family: var(--font); font-size: 1rem; font-weight: 700; color: var(--mute); margin-left: 0.5rem; }
+  .spacer { flex: 1; }
+  .clock { font-family: var(--heavy); font-weight: 900; font-size: 1.6rem; }
+  .lang { min-height: 44px; min-width: 56px; border: 3px solid var(--text); background: var(--panel); font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+
+  /* alarm: only when something is wrong with the system */
+  .alarm { display: none; margin: 0 1.1rem 0.6rem; padding: 0.8rem 1rem; background: var(--stop); color: #fff; font-weight: 800; font-size: 1.3rem; align-items: center; gap: 0.7rem; }
+  .alarm.show { display: flex; }
+  .alarm.blink { animation: blink 1s step-start 5; }
+  @keyframes blink { 50% { background: #6e1010; } }
+  @media (prefers-reduced-motion: reduce) { .alarm.blink { animation: none; } }
+
+  /* the answer */
+  .main { flex: 1; min-height: 0; display: flex; gap: 0.9rem; padding: 0 1.1rem; }
+  .result {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start;
+    padding: 1.6rem 2rem; color: #fff; background: var(--idle); overflow: hidden;
+  }
+  .result > * { flex-shrink: 0; }
+  .result > .verdict { margin-top: auto; }
+  .result > .held { margin-bottom: auto; }
+  .result.ok { background: var(--go); }
+  .result.bad { background: var(--stop); }
+  .verdict { display: flex; align-items: center; gap: 1.4rem; }
+  .icon { font-family: var(--heavy); font-weight: 900; font-size: 7rem; line-height: 0.9; }
+  .word { font-family: var(--heavy); font-weight: 900; font-size: 7rem; line-height: 0.9; letter-spacing: -0.02em; }
+  .product { margin-top: 1.2rem; font-size: 1.6rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .product small { font-size: 1.2rem; font-weight: 600; opacity: 0.9; }
+  .checks { margin-top: 0.6rem; font-size: 1.3rem; font-weight: 700; opacity: 0.95; }
+
+  /* reject details: only what is wrong */
+  .wrong { margin-top: 1.4rem; background: #fff; color: var(--text); padding: 1rem 1.2rem; display: none; }
+  .wrong.show { display: block; }
+  .wrong table { width: 100%; border-collapse: collapse; }
+  .wrong th { text-align: left; font-size: 0.95rem; font-weight: 800; color: var(--mute); padding: 0 0.6rem 0.3rem 0; }
+  .wrong td { padding: 0.35rem 0.6rem 0.35rem 0; font-size: 1.4rem; font-weight: 700; border-top: 2px solid var(--line); }
+  .wrong td.v { font-family: var(--heavy); font-weight: 900; font-size: 2.1rem; }
+  .wrong td.read { color: var(--stop); }
+  .wrong .reason { font-size: 1.5rem; font-weight: 800; color: var(--stop); }
+  .todo { margin-top: 0.8rem; font-size: 1.4rem; font-weight: 800; }
+  .todo::before { content: "▶ "; }
+  .held { margin-top: 0.6rem; font-size: 1rem; font-weight: 700; opacity: 0.9; min-height: 1.2em; }
+
+  /* photo of the rejected pack: only on a reject */
+  .photo { display: none; width: 34%; flex-direction: column; background: var(--panel); padding: 0.8rem; }
+  .photo.show { display: flex; }
+  .photo h2 { font-size: 1rem; font-weight: 800; color: var(--mute); margin-bottom: 0.5rem; }
+  .photo .img { flex: 1; min-height: 6rem; position: relative; background: #1b241e; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .photo .none { position: absolute; inset: 0; display: grid; place-items: center; color: #cfd8cf; font-weight: 700; text-align: center; padding: 1rem; }
+
+  /* one thin bar: shift totals, system lights, test mode */
+  .bar { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; padding: 0.7rem 1.1rem; font-size: 1rem; font-weight: 700; color: var(--mute); }
+  .bar b { color: var(--text); }
+  .bar .good { color: var(--go); }
+  .bar .bad { color: var(--stop); }
+  .lights { display: flex; gap: 1rem; }
+  .light::before { content: "●"; margin-right: 0.3rem; color: var(--idle); }
+  .light.ok::before { color: var(--go); }
+  .light.bad { color: var(--stop); }
+  .light.bad::before { content: "✕"; color: var(--stop); }
+  .light.warn { color: var(--warn); }
+  .light.warn::before { content: "!"; color: var(--warn); font-weight: 900; }
+  .test { display: none; padding: 0.25rem 0.7rem; background: var(--warn-bg); border: 2px solid var(--warn); color: #5c3700; font-weight: 800; }
+  .test.show { display: inline-block; }
+
+  body.flow .main { flex: none; }
+  body.flow .result { overflow: visible; }
+  body.flow .photo .img { aspect-ratio: 4 / 3; flex: none; }
+
+  .demo { display: none; gap: 0.4rem; flex-wrap: wrap; padding: 0 1.1rem 0.6rem; }
+  .demo.show { display: flex; }
+  .demo button { padding: 4px 9px; border: 2px solid var(--text); background: var(--panel); font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="logo">BART<span id="subtitle">Etiketcontrole</span></div>
+    <div class="spacer"></div>
+    <div class="clock" id="clock">--:--</div>
+    <button class="lang" id="btnLang" type="button" aria-label="Taal / language">EN</button>
+  </header>
+
+  <div class="alarm" id="alarm" role="alert"><span aria-hidden="true">⚠</span><span id="alarmText"></span></div>
+
+  <main class="main">
+    <section class="result" id="result">
+      <div class="sr" id="announce" aria-live="polite"></div>
+      <div class="verdict"><span class="icon" id="icon" aria-hidden="true">…</span><span class="word" id="word">WACHT</span></div>
+      <p class="product" id="product"></p>
+      <p class="checks" id="checks"></p>
+      <div class="wrong" id="wrong">
+        <p class="reason" id="reason"></p>
+        <table id="wrongTable"><thead><tr><th id="thField"></th><th id="thRead"></th><th id="thExpected"></th></tr></thead><tbody id="wrongRows"></tbody></table>
+        <p class="todo" id="todo"></p>
+      </div>
+      <p class="held" id="held"></p>
+    </section>
+    <aside class="photo" id="photo">
+      <h2 id="photoTitle">Dit pak</h2>
+      <div class="img" id="photoImg"></div>
+    </aside>
+  </main>
+
+  <footer class="bar">
+    <span id="totals"></span>
+    <span class="lights" id="lights"></span>
+    <span class="test" id="test"></span>
+  </footer>
+  <div class="demo" id="demo">
+    <button type="button" data-s="ok">Goed</button>
+    <button type="button" data-s="bad">Fout</button>
+    <button type="button" data-s="noframe">Geen etiket</button>
+    <button type="button" data-s="unknown">Onbekend etiket</button>
+    <button type="button" data-s="test">Testmodus</button>
+    <button type="button" data-s="lost">Verbinding weg</button>
+    <button type="button" data-s="camera">Camera fout</button>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const T = {
+    nl: {
+      subtitle: "Etiketcontrole",
+      good: "GOED", bad: "AFKEUR", wait: "WACHT", noCheck: "GEEN CONTROLE",
+      waitText: "Klaar voor het volgende pak.",
+      checked: "gecontroleerd",
+      fieldNames: { "Weight": "Gewicht", "Pack Price": "Prijs", "HFH UP Emark": "Prijs per kg", "Unit Price": "Prijs per kg", "Best Before Date": "THT", "Use By Date": "TGT" },
+      thField: "", thRead: "Op etiket", thExpected: "Moet zijn",
+      mismatch: (f) => f + (f.indexOf(" en ") > 0 ? " kloppen niet" : " klopt niet"),
+      reasons: {
+        INCOMPLETE_LIVE_DATA: "Niet alle waarden konden worden gecontroleerd",
+        REJECTED_NO_USABLE_FRAME: "Etiket niet leesbaar op de foto",
+        REJECTED_NO_LABEL_FIELDS: "Waarden op het etiket niet gevonden",
+        REJECTED_NO_LABEL_LAYOUT: "Etiket onbekend bij BART",
+        REJECTED_UNVERIFIABLE_MESSAGE: "Geen etiket gekozen in de Digi",
+        REJECTED_NO_MESSAGE: "Pak zonder Digi-bericht",
+        REJECTED_MESSAGE_BURST: "Oud Digi-bericht (na storing tegelijk verstuurd)",
+        REJECTED_PAIRING_UNSURE: "Foto en Digi-bericht niet zeker te koppelen",
+        REJECTED_DECISION_LATE: "Niet op tijd gecontroleerd",
+        DECISION_LATE: "Niet op tijd gecontroleerd",
+        REJECTED_BACKLOG: "BART kon dit pak niet op tijd lezen",
+        REJECTED_OCR_TIMEOUT: "Lezen duurde te lang",
+        REJECTED_PROCESSING_ERROR: "Fout bij het verwerken van de foto",
+      },
+      todo: {
+        VERIFICATION_FAILED: "Haal het pak van de band. Controleer product en etiket in de Digi.",
+        INCOMPLETE_LIVE_DATA: "Haal het pak van de band. Waarschuw de lijnleider als dit blijft gebeuren.",
+        REJECTED_NO_USABLE_FRAME: "Haal het pak van de band. Ligt het etiket bovenop?",
+        REJECTED_NO_LABEL_FIELDS: "Haal het pak van de band. Is het etiket goed geprint?",
+        REJECTED_NO_LABEL_LAYOUT: "Waarschuw de lijnleider: dit etiket moet in BART.",
+        REJECTED_UNVERIFIABLE_MESSAGE: "Kies in de Digi een etiket (Labeller) voor dit product.",
+        REJECTED_NO_MESSAGE: "Staat de Digi aan en stuurt die berichten?",
+        REJECTED_MESSAGE_BURST: "Pakken van tijdens de storing zijn NIET gecontroleerd. Waarschuw de lijnleider.",
+        REJECTED_PAIRING_UNSURE: "Haal het pak van de band. Blijft dit gebeuren? Waarschuw de lijnleider.",
+        REJECTED_DECISION_LATE: "Haal het pak van de band. Blijft dit gebeuren? Waarschuw de lijnleider.",
+        DECISION_LATE: "Haal het pak van de band. Blijft dit gebeuren? Waarschuw de lijnleider.",
+        REJECTED_BACKLOG: "Haal het pak van de band. Waarschuw de lijnleider: BART is te traag.",
+        REJECTED_OCR_TIMEOUT: "Haal het pak van de band. Blijft dit gebeuren? Waarschuw de lijnleider.",
+        REJECTED_PROCESSING_ERROR: "Haal het pak van de band. Blijft dit gebeuren? Waarschuw de lijnleider.",
+      },
+      byHand: " (testmodus: met de hand)",
+      thisPack: "Dit pak", noPhoto: "Geen foto van dit pak",
+      held: (n) => "Afkeur blijft 5 s staan" + (n ? " · daarna " + n + " goed" : ""),
+      totals: (shift, ok, bad, pct) => "Ploeg " + shift + ": <b class='good'>" + ok + " goed</b> · <b class='bad'>" + bad + " afkeur</b>" + (pct != null ? " · " + pct + "%" : ""),
+      lights: { bart: "BART", camera: "Camera", digi: "Digi" },
+      digiAge: (s) => s == null ? "" : " " + ago(s, "nl"),
+      test: "TESTMODUS: afkeur gaat niet automatisch van de band",
+      lost: "GEEN VERBINDING MET BART. Pakken worden NIET gecontroleerd. Waarschuw de lijnleider.",
+      camera: "CAMERA FOUT. Pakken worden NIET gecontroleerd.",
+      streak: (n) => n + " pakken op rij afgekeurd. Controleer het etiket en de Digi-instelling.",
+      alarmText: { MESSAGE_WITHOUT_PACK: "Digi-bericht zonder pak onder de camera. Controleer de band en de sensor.", MESSAGE_BURST: "Digi stuurde opgespaarde berichten tegelijk (na een storing). Die pakken zijn NIET gecontroleerd.", PACK_NOT_CHECKED: "Een pak is zonder foto gepasseerd: NIET gecontroleerd. Waarschuw de lijnleider.", PAIRING_LEARNING: "BART leert de looptijd etiketteerder -> camera; pakken worden tot dan afgekeurd." },
+      updated: (s) => "bijgewerkt " + ago(s, "nl"),
+      and: "en",
+      demo: "demo",
+    },
+    en: {
+      subtitle: "Label check",
+      good: "GOOD", bad: "REJECT", wait: "WAITING", noCheck: "NOT CHECKING",
+      waitText: "Ready for the next pack.",
+      checked: "checked",
+      fieldNames: { "Weight": "Weight", "Pack Price": "Price", "HFH UP Emark": "Price per kg", "Unit Price": "Price per kg", "Best Before Date": "Best before", "Use By Date": "Use by" },
+      thField: "", thRead: "On label", thExpected: "Should be",
+      mismatch: (f) => f + (f.indexOf(" and ") > 0 ? " do not match" : " does not match"),
+      reasons: {
+        INCOMPLETE_LIVE_DATA: "Not every value could be checked",
+        REJECTED_NO_USABLE_FRAME: "Label not readable in the photo",
+        REJECTED_NO_LABEL_FIELDS: "Values on the label not found",
+        REJECTED_NO_LABEL_LAYOUT: "Label unknown to BART",
+        REJECTED_UNVERIFIABLE_MESSAGE: "No label selected in the Digi",
+        REJECTED_NO_MESSAGE: "Pack without a Digi message",
+        REJECTED_MESSAGE_BURST: "Old Digi message (sent together after an outage)",
+        REJECTED_PAIRING_UNSURE: "Photo and Digi message could not be paired with certainty",
+        REJECTED_DECISION_LATE: "Not checked in time",
+        DECISION_LATE: "Not checked in time",
+        REJECTED_BACKLOG: "BART could not read this pack in time",
+        REJECTED_OCR_TIMEOUT: "Reading took too long",
+        REJECTED_PROCESSING_ERROR: "Error while processing the photo",
+      },
+      todo: {
+        VERIFICATION_FAILED: "Take the pack off the line. Check product and label in the Digi.",
+        INCOMPLETE_LIVE_DATA: "Take the pack off the line. Tell the line leader if this keeps happening.",
+        REJECTED_NO_USABLE_FRAME: "Take the pack off the line. Is the label on top?",
+        REJECTED_NO_LABEL_FIELDS: "Take the pack off the line. Is the label printed well?",
+        REJECTED_NO_LABEL_LAYOUT: "Tell the line leader: this label must be added to BART.",
+        REJECTED_UNVERIFIABLE_MESSAGE: "Select a label (Labeller) for this product in the Digi.",
+        REJECTED_NO_MESSAGE: "Is the Digi on and sending messages?",
+        REJECTED_MESSAGE_BURST: "Packs from during the outage were NOT checked. Tell the line leader.",
+        REJECTED_PAIRING_UNSURE: "Take the pack off the line. Keeps happening? Tell the line leader.",
+        REJECTED_DECISION_LATE: "Take the pack off the line. Keeps happening? Tell the line leader.",
+        DECISION_LATE: "Take the pack off the line. Keeps happening? Tell the line leader.",
+        REJECTED_BACKLOG: "Take the pack off the line. Tell the line leader: BART is too slow.",
+        REJECTED_OCR_TIMEOUT: "Take the pack off the line. Keeps happening? Tell the line leader.",
+        REJECTED_PROCESSING_ERROR: "Take the pack off the line. Keeps happening? Tell the line leader.",
+      },
+      byHand: " (test mode: by hand)",
+      thisPack: "This pack", noPhoto: "No photo of this pack",
+      held: (n) => "Reject stays 5 s" + (n ? " · " + n + " good since" : ""),
+      totals: (shift, ok, bad, pct) => "Shift " + shift + ": <b class='good'>" + ok + " good</b> · <b class='bad'>" + bad + " reject</b>" + (pct != null ? " · " + pct + "%" : ""),
+      lights: { bart: "BART", camera: "Camera", digi: "Digi" },
+      digiAge: (s) => s == null ? "" : " " + ago(s, "en"),
+      test: "TEST MODE: rejects are not taken off the line automatically",
+      lost: "NO CONNECTION TO BART. Packs are NOT being checked. Tell the line leader.",
+      camera: "CAMERA ERROR. Packs are NOT being checked.",
+      streak: (n) => n + " packs rejected in a row. Check the label and the Digi setting.",
+      alarmText: { MESSAGE_WITHOUT_PACK: "Digi message without a pack under the camera. Check the belt and the sensor.", MESSAGE_BURST: "The Digi sent stored messages at once (after an outage). Those packs were NOT checked.", PACK_NOT_CHECKED: "A pack passed without a photo: NOT checked. Tell the line leader.", PAIRING_LEARNING: "BART is learning the labeller-to-camera time; packs are rejected until then." },
+      updated: (s) => "updated " + ago(s, "en"),
+      and: "and",
+      demo: "demo",
+    },
+  };
+
+  const params = new URLSearchParams(location.search);
+  let lang = (params.get("lang") || "nl").toLowerCase() === "en" ? "en" : "nl";
+  try { lang = localStorage.getItem("bart.lang") || lang; } catch (e) { /* no storage */ }
+  const DEMO = location.protocol === "file:" || params.has("demo");
+  const $ = (id) => document.getElementById(id);
+  const t = () => T[lang];
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function ago(s, l) {
+    s = Math.max(0, Math.round(s));
+    if (l === "nl") return s < 60 ? s + " s geleden" : s < 3600 ? Math.round(s / 60) + " min geleden" : Math.round(s / 3600) + " uur geleden";
+    return s < 60 ? s + " s ago" : s < 3600 ? Math.round(s / 60) + " min ago" : Math.round(s / 3600) + " h ago";
+  }
+  function list(a, and) {
+    const w = a.map((x, i) => (i ? x.toLowerCase() : x));
+    return w.length < 2 ? w.join("") : w.slice(0, -1).join(", ") + " " + and + " " + w[w.length - 1];
+  }
+  function fieldName(n) { return t().fieldNames[n] || n; }
+  function shiftName() {
+    const h = new Date().getHours();
+    return h >= 6 && h < 14 ? "06–14" : h >= 14 && h < 22 ? "14–22" : "22–06";
+  }
+
+  // A reject stays on screen for at least 5 s, even if good packs follow.
+  const HOLD_MS = 5000;
+  let held = null, lastKey = null;
+  function pickShown(last) {
+    if (!last) return { last: null };
+    const key = last.id != null ? String(last.id) : (last.time || "") + "|" + (last.photo_nr || "") + "|" + last.verdict;
+    const isNew = key !== lastKey;
+    lastKey = key;
+    if (last.verdict !== "APPROVED") { if (isNew || !held) held = { last, at: Date.now(), okSince: 0 }; else held.last = last; return { last }; }
+    if (held && Date.now() - held.at < HOLD_MS) { if (isNew) held.okSince += 1; return { last: held.last, held: true, okSince: held.okSince }; }
+    held = null;
+    return { last };
+  }
+
+  let lastStatus = null, failedPolls = 0, lastOkAt = null, announced = null;
+
+  function render(s) {
+    const L = t();
+    const lost = failedPolls >= 3 || !s;
+    document.documentElement.lang = lang;
+    $("btnLang").textContent = lang === "nl" ? "EN" : "NL";
+    $("subtitle").textContent = L.subtitle + (s && s.line ? " · " + s.line : "") + (DEMO ? " · " + L.demo : "");
+
+    // ---- system alarms (big, only when needed)
+    const alarms = [];
+    if (lost) alarms.push(L.lost);
+    else {
+      if (s.camera && s.camera.ok === false) alarms.push(L.camera);
+      (s.alarms || []).forEach((a) => alarms.push(L.alarmText[a.code] || a.text));
+      const streak = rejectStreak(s.history || []);
+      if (streak >= 3) alarms.push(L.streak(streak));
+    }
+    $("alarm").classList.toggle("show", alarms.length > 0);
+    $("alarm").classList.toggle("blink", lost);
+    $("alarmText").textContent = alarms.join("  ·  ");
+
+    // ---- the answer
+    const shown = pickShown(lost ? null : s.last);
+    const last = shown.last;
+    const box = $("result");
+    box.classList.remove("ok", "bad");
+    $("wrong").classList.remove("show");
+    $("photo").classList.remove("show");
+    $("checks").textContent = "";
+    $("held").textContent = "";
+    const testMode = !lost && s.bart && s.bart.test_mode;
+
+    if (!last) {
+      $("icon").textContent = lost ? "!" : "…";
+      $("word").textContent = lost ? L.noCheck : L.wait;
+      $("product").textContent = lost ? "" : L.waitText;
+    } else {
+      const ok = last.verdict === "APPROVED";
+      box.classList.add(ok ? "ok" : "bad");
+      $("icon").textContent = ok ? "✓" : "✕";
+      $("word").textContent = ok ? L.good : L.bad;
+      $("product").innerHTML = esc(last.product || "") + (last.plu ? " <small>· PLU " + esc(last.plu) + "</small>" : "");
+      const fields = last.fields || [];
+      if (ok) {
+        $("checks").textContent = fields.filter((f) => f.ok).map((f) => fieldName(f.name) + " ✓").join("   ") + (fields.length ? "" : "");
+      } else {
+        const bad = fields.filter((f) => f.ok === false);
+        $("reason").textContent = bad.length ? L.mismatch(list(bad.map((f) => fieldName(f.name)), L.and))
+                                             : (L.reasons[last.status] || last.reason || "");
+        $("thField").textContent = L.thField; $("thRead").textContent = L.thRead; $("thExpected").textContent = L.thExpected;
+        $("wrongTable").style.display = bad.length ? "" : "none";
+        $("wrongRows").innerHTML = bad.map((f) =>
+          "<tr><td>" + esc(fieldName(f.name)) + '</td><td class="v read">' + esc(f.read || "–") + '</td><td class="v">' + esc(f.expected || "–") + "</td></tr>").join("");
+        const todo = L.todo[last.status] || L.todo.VERIFICATION_FAILED;
+        $("todo").textContent = todo + (testMode && todo.indexOf(lang === "nl" ? "Haal" : "Take") === 0 ? L.byHand : "");
+        $("wrong").classList.add("show");
+        if (shown.held) $("held").textContent = L.held(shown.okSince);
+        // photo of THIS pack (never an older one); no photo -> no panel
+        $("photo").classList.toggle("show", !!last.photo_url);
+        $("photoTitle").textContent = L.thisPack + (last.time ? " · " + last.time : "");
+        const holder = $("photoImg");
+        if (last.photo_url) {
+          let img = holder.querySelector("img");
+          if (!img) { holder.innerHTML = ""; img = document.createElement("img"); holder.appendChild(img); }
+          if (img.getAttribute("src") !== last.photo_url) img.setAttribute("src", last.photo_url);
+          img.alt = L.thisPack;
+        } else {
+          holder.innerHTML = '<span class="none">' + esc(L.noPhoto) + "</span>";
+        }
+      }
+      box.title = (last.status || "") + (last.duration_ms != null ? " · " + Math.round(last.duration_ms) + " ms" : "");
+    }
+
+    // screen reader: once per new result
+    const say = lost ? L.lost : last ? (last.verdict === "APPROVED" ? L.good : L.bad + ". " + $("reason").textContent) : "";
+    if (say !== announced) $("announce").textContent = say;
+    announced = say;
+
+    // ---- thin bar
+    if (lost) {
+      $("totals").textContent = "";
+      $("lights").innerHTML = '<span class="light bad">BART</span>';
+    } else {
+      const c = s.counts || { approved: 0, rejected: 0 };
+      const total = c.approved + c.rejected;
+      $("totals").innerHTML = L.totals(esc((s.shift || shiftName()).replace(":00", "").replace(":00", "")), c.approved, c.rejected, total ? Math.round((100 * c.approved) / total) : null);
+      const cam = s.camera ? s.camera.ok : null;
+      const age = s.digi ? s.digi.last_message_age_s : null;
+      $("lights").innerHTML =
+        '<span class="light ' + (s.bart && s.bart.running ? "ok" : "bad") + '">BART</span>' +
+        '<span class="light ' + (cam === true ? "ok" : cam === false ? "bad" : "") + '">' + L.lights.camera + "</span>" +
+        '<span class="light ' + (age == null ? "" : age < 300 ? "ok" : "warn") + '">' + L.lights.digi + esc(L.digiAge(age)) + "</span>";
+    }
+    $("test").textContent = L.test;
+    $("test").classList.toggle("show", !!testMode);
+    fit();
+  }
+
+  function rejectStreak(history) {
+    let n = 0;
+    for (let i = history.length - 1; i >= 0; i--) { if (history[i].verdict === "APPROVED") break; n++; }
+    return n;
+  }
+
+  // Grow or shrink everything to fill this screen (any size or Windows scaling).
+  let k = 1;
+  function overflowing() {
+    return [document.body, $("result"), $("photo"), document.querySelector(".bar")].some((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
+  }
+  function fit() {
+    const root = document.documentElement;
+    document.body.classList.remove("flow");
+    while (k < 1.6 && !overflowing()) { k = Math.round((k + 0.05) * 100) / 100; root.style.setProperty("--k", k); }
+    while (k > 0.7 && overflowing()) { k = Math.round((k - 0.05) * 100) / 100; root.style.setProperty("--k", k); }
+    if (overflowing()) document.body.classList.add("flow");   // zoomed in: scroll, never hide
+  }
+  window.addEventListener("resize", fit);
+
+  async function poll() {
+    if (DEMO) { lastStatus = demoStatus(); lastOkAt = Date.now(); failedPolls = demo.lost ? 3 : 0; render(demo.lost ? null : lastStatus); return; }
+    try {
+      const r = await fetch("/api/status", { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      lastStatus = await r.json(); failedPolls = 0; lastOkAt = Date.now();
+    } catch (e) { failedPolls += 1; }
+    render(failedPolls >= 3 ? null : lastStatus);
+  }
+  function tick() { $("clock").textContent = new Date().toLocaleTimeString(lang === "nl" ? "nl-NL" : "en-GB", { hour: "2-digit", minute: "2-digit" }); }
+  $("btnLang").addEventListener("click", () => {
+    lang = lang === "nl" ? "en" : "nl";
+    try { localStorage.setItem("bart.lang", lang); } catch (e) { /* no storage */ }
+    tick(); render(failedPolls >= 3 ? null : lastStatus);
+  });
+
+  // ---------------------------------------------------------------- demo
+  const demo = { scenario: "ok", lost: false, test: true, camera: true, n: 39, ok: 1186, bad: 9, history: [], id: 0 };
+  function demoPhoto() {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#2a332c"/>' +
+      '<rect x="60" y="40" width="280" height="220" rx="14" fill="#c9a08a"/><rect x="80" y="60" width="240" height="180" rx="10" fill="#b4462f" opacity=".75"/>' +
+      '<rect x="150" y="95" width="150" height="115" fill="#fafaf5" transform="rotate(-4 225 152)"/>' +
+      '<g transform="rotate(-4 225 152)" font-family="Arial" font-weight="700" fill="#111"><text x="160" y="118" font-size="11">Shoarmareepjes 250g</text>' +
+      '<text x="160" y="146" font-size="18">0,247 kg</text><text x="160" y="172" font-size="18">€ 3,99</text><text x="160" y="198" font-size="13">THT 05-12-26</text></g>' +
+      '<rect x="152" y="156" width="80" height="24" fill="none" stroke="#ff3b30" stroke-width="3" transform="rotate(-4 225 152)"/></svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  const P = { product: "Shoarmareepjes 250g BL1", plu: "71380", label: "124" };
+  function demoStatus() {
+    const s = demo.scenario, time = demo.time || new Date().toLocaleTimeString("nl-NL");
+    const base = { line: "", bart: { running: true, test_mode: demo.test }, camera: { ok: demo.camera }, digi: { last_message_age_s: 1 },
+      shift: shiftName(), counts: { approved: demo.ok, rejected: demo.bad }, history: demo.history.slice(), alarms: [] };
+    const f = (w, p) => [{ name: "Weight", expected: "0,247", read: w, ok: w === "0,247" }, { name: "Pack Price", expected: "2,95", read: p, ok: p === "2,95" },
+      { name: "Best Before Date", expected: "05-12-26", read: "05-12-26", ok: true }];
+    if (s === "ok") base.last = Object.assign({ id: demo.id, time, photo_nr: demo.n, verdict: "APPROVED", status: "VERIFIED", fields: f("0,247", "2,95") }, P);
+    if (s === "bad") base.last = Object.assign({ id: demo.id, time, photo_nr: demo.n, verdict: "REJECTED", status: "VERIFICATION_FAILED", photo_url: demoPhoto(), fields: f("0,247", "3,99") }, P);
+    if (s === "noframe") base.last = Object.assign({ id: demo.id, time, photo_nr: demo.n, verdict: "REJECTED", status: "REJECTED_NO_USABLE_FRAME", photo_url: demoPhoto(), fields: [] }, P);
+    if (s === "unknown") base.last = Object.assign({ id: demo.id, time, verdict: "REJECTED", status: "REJECTED_UNVERIFIABLE_MESSAGE", fields: [] }, P);
+    return base;
+  }
+  function demoPush(v) {
+    demo.n += 1; demo.id += 1; demo.time = new Date().toLocaleTimeString("nl-NL");
+    if (v === "APPROVED") demo.ok += 1; else demo.bad += 1;
+    demo.history.push({ verdict: v }); demo.history = demo.history.slice(-40);
+  }
+  if (DEMO) {
+    $("demo").classList.add("show");
+    for (let i = 0; i < 12; i++) demo.history.push({ verdict: "APPROVED" });
+    demoPush("APPROVED");
+    $("demo").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const s = b.dataset.s;
+      if (s === "test") demo.test = !demo.test;
+      else if (s === "lost") demo.lost = !demo.lost;
+      else if (s === "camera") demo.camera = !demo.camera;
+      else { demo.scenario = s; demoPush(s === "ok" ? "APPROVED" : "REJECTED"); }
+      poll();
+    });
+  }
+
+  tick(); poll();
+  setInterval(tick, 1000);
+  setInterval(poll, 1000);
+})();
+</script>
+</body>
+</html>
